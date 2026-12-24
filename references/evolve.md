@@ -20,8 +20,11 @@ Minimal template:
 - Assets and licences: <what the owner allows>
 - Private details by channel: <channel> shows <...>, never <...>   (one line per channel: page, public copy, export, feed)
 
-## References the owner gave
-- <link or file> - <what to take from it, what not to copy>
+## References
+- <owner's | studied> - <product, screen> - <URL or file> - <date> - take: <structural idea in words> - leave: <what not to bring> - decides: <our decision>
+
+## Direction   (Attract screens; `direction.md`)
+- Idea: <one line> / Signature: <the one real thing on the first screen>
 
 ## Anchor
 - Source: <project design system | Figma file | brand guide | public system the owner named | design-muli default tokens> - <link or path>
@@ -87,7 +90,8 @@ Consolidate `LESSONS.md` into `references/principles.md` when it reaches about 2
 3. Update the one-line principle list in `SKILL.md` if any rule line changed.
 4. Remove the consolidated lessons from `LESSONS.md`.
 5. Bump `VERSION` (semver: patch for wording, minor for a changed or added rule, major for a changed workflow), and add one line per change to `CHANGELOG.md`.
-6. Update the Chinese mirror under `zh/` so it matches. The mirror uses the same file names under `zh/`, except `SKILL.md` ↔ `zh/SKILL.zh.md`.
-7. Check the size limits: `SKILL.md` at most about 130 lines, each reference at most about 250.
+6. Run `node tests/run.mjs` when a script or token changed; every line is ok.
+7. Update the Chinese mirror under `zh/` so it matches. The mirror uses the same file names under `zh/`, except `SKILL.md` ↔ `zh/SKILL.zh.md`.
+8. Check the size limits: `SKILL.md` at most about 130 lines, each reference at most about 250.
 
 Committing and pushing the skill repository are the owner's call; prepare the change and say it is ready.

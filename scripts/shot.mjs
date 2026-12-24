@@ -7,8 +7,10 @@
 //   node shot.mjs <url|file> [--widths 375,768,1280] [--out shots] [--name page]
 //                 [--dark] [--viewport] [--height 900] [--scroll <px|bottom>]
 //                 [--scale 1] [--wait 600] [--steps steps.json] [--emulate-reduced-motion]
-//                 [--now 2027-05-14T14:30] [--tz Europe/Paris] [--dump]
+//                 [--now 2027-05-14T14:30] [--tz Europe/Paris] [--dump] [--touch]
 //
+// --touch emulates a touch screen at every width (a tablet in landscape is wider than 1024px and has no hover);
+//   without it, only widths under 768 are touch.
 // --now sets the page's clock (read in --tz, else in the local zone) and lets it run on from there; use it to render
 //   the same screen before, during and after a date the content depends on.
 // --dump also writes, beside each PNG, an .html of what is visible at that moment, after scripts have run, with all
@@ -18,17 +20,18 @@
 //   {"click": "css selector"}  {"hover": "selector"}  {"type": "selector", "text": "..."}
 //   {"key": "Escape" | "Enter" | "Tab" | "ArrowDown" ...}  {"wait": 300}  {"scroll": 400 | "bottom"}
 //   {"shot": "name"}            viewport screenshot ({"shot": "name", "full": true} for full page)
-//   {"burst": {"name": "open", "frames": 4, "interval": 80}}   N viewport frames, for a transition's start, middle and end
+//   {"burst": {"name": "open", "frames": 4, "interval": 80}}   N viewport frames, for a transition's start, middle and end;
+//                                                              frames x interval should run about 300ms past the end, so a late jump shows
 // Env: CHROME_PATH overrides binary detection.
 
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 function parseArgs(argv) {
-  const o = { widths: [375, 768, 1280], out: 'shots', dark: false, viewport: false, height: 0, scroll: null, scale: 1, wait: 600, steps: null, reduced: false, now: null, tz: null, dump: false };
+  const o = { widths: [375, 768, 1280], out: 'shots', dark: false, viewport: false, height: 0, scroll: null, scale: 1, wait: 600, steps: null, reduced: false, now: null, tz: null, dump: false, touch: false };
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -47,6 +50,7 @@ function parseArgs(argv) {
     else if (a === '--now') o.now = next();
     else if (a === '--tz') o.tz = next();
     else if (a === '--dump') o.dump = true;
+    else if (a === '--touch') o.touch = true;
     else if (a === '-h' || a === '--help') o.help = true;
     else rest.push(a);
   }
@@ -54,7 +58,7 @@ function parseArgs(argv) {
   return o;
 }
 
-function findChrome() {
+export function findChrome() {
   if (process.env.CHROME_PATH && existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
   const p = process.platform;
   const candidates = [];
@@ -82,15 +86,15 @@ function findChrome() {
   return candidates.find((c) => existsSync(c));
 }
 
-function toUrl(target) {
+export function toUrl(target) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return target;
   return pathToFileURL(resolve(target)).href;
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- DevTools protocol path ----------
-async function launchWithCdp(chrome) {
+export async function launchWithCdp(chrome) {
   const profile = mkdtempSync(join(tmpdir(), 'shot-'));
   const proc = spawn(chrome, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
@@ -134,7 +138,7 @@ async function launchWithCdp(chrome) {
 }
 
 // Runs in the page before its own scripts: shifts Date so that "now" is the given moment and keeps ticking.
-const CLOCK = (now) => `(() => { const Real = Date; const shift = new Real(${JSON.stringify(now)}).getTime() - Real.now();
+export const CLOCK = (now) => `(() => { const Real = Date; const shift = new Real(${JSON.stringify(now)}).getTime() - Real.now();
   globalThis.Date = new Proxy(Real, {
     construct: (T, a, N) => Reflect.construct(T, a.length ? a : [Real.now() + shift], N),
     apply: () => new Real(Real.now() + shift).toString(),
@@ -184,8 +188,9 @@ async function shootCdp(chrome, o, url, files) {
     for (const w of o.widths) {
       const vh = o.height || (w < 640 ? 812 : w < 1024 ? 1024 : 800);
       const mobile = w < 768;
+      const touch = mobile || o.touch;
       await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: vh, deviceScaleFactor: o.scale, mobile });
-      await b.send('Emulation.setTouchEmulationEnabled', { enabled: mobile });
+      await b.send('Emulation.setTouchEmulationEnabled', { enabled: touch });
       const loaded = b.once('Page.loadEventFired');
       await b.send('Page.navigate', { url });
       let timer;
@@ -244,7 +249,7 @@ async function capture(b, file, full, m) {
   writeFileSync(file, Buffer.from(data, 'base64'));
 }
 
-async function runSteps(b, steps, fileFor, m) {
+export async function runSteps(b, steps, fileFor, m) {
   for (const [i, st] of steps.entries()) {
     if (st.click) {
       const { x, y } = await center(b, st.click);
@@ -271,7 +276,7 @@ async function runSteps(b, steps, fileFor, m) {
     } else if (st.shot) {
       const file = fileFor(st.shot);
       await capture(b, file, st.full, m);
-      console.log(file);
+      if (!m.quiet) console.log(file);
       if (m.dump) await dump(b, file);
     } else if (st.burst) {
       const { name = `burst${i}`, frames = 4, interval = 80 } = st.burst;
@@ -280,7 +285,7 @@ async function runSteps(b, steps, fileFor, m) {
         const file = fileFor(`${name}-f${f}`);
         const t = Date.now() - t0;
         await capture(b, file, false, m);
-        console.log(`${file}  (+${t}ms)`);
+        if (!m.quiet) console.log(`${file}  (+${t}ms)`);
         if (f < frames) await sleep(interval);
       }
     } else {
@@ -311,7 +316,7 @@ function shootCli(chrome, o, url, files) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help || !o.target) {
-    console.log('Usage: node shot.mjs <url|file> [--widths 375,768,1280] [--out shots] [--name page] [--dark] [--viewport] [--height N] [--scroll <px|bottom>] [--scale 1] [--wait 600] [--steps steps.json] [--emulate-reduced-motion] [--now 2027-05-14T14:30] [--tz Europe/Paris] [--dump]');
+    console.log('Usage: node shot.mjs <url|file> [--widths 375,768,1280] [--out shots] [--name page] [--dark] [--viewport] [--height N] [--scroll <px|bottom>] [--scale 1] [--wait 600] [--steps steps.json] [--emulate-reduced-motion] [--now 2027-05-14T14:30] [--tz Europe/Paris] [--dump] [--touch]');
     process.exit(o.help ? 0 : 1);
   }
   const chrome = findChrome();
@@ -323,7 +328,7 @@ async function main() {
   const url = toUrl(o.target);
   const name = o.name || (basename(o.target, extname(o.target)).replace(/[^\w.-]+/g, '_') || 'page');
   mkdirSync(o.out, { recursive: true });
-  const suffix = `${o.dark ? '-dark' : ''}${o.reduced ? '-rm' : ''}${o.viewport ? '-vp' : ''}${o.scroll != null ? `-scroll-${o.scroll}` : ''}${o.now ? `-at-${o.now.replace(/[^\dT+-]/g, '')}` : ''}`;
+  const suffix = `${o.dark ? '-dark' : ''}${o.reduced ? '-rm' : ''}${o.touch ? '-touch' : ''}${o.viewport ? '-vp' : ''}${o.scroll != null ? `-scroll-${o.scroll}` : ''}${o.now ? `-at-${o.now.replace(/[^\dT+-]/g, '')}` : ''}`;
   const files = (w, label) => join(o.out, `${name}-${w}${suffix}${label ? `-${label.replace(/[^\w.-]+/g, '_')}` : ''}.png`);
   if (o.steps) {
     o.stepList = JSON.parse(readFileSync(o.steps, 'utf8'));
@@ -334,4 +339,7 @@ async function main() {
   else shootCli(chrome, o, url, files);
 }
 
-main().catch((e) => { console.error(e.message || e); process.exit(1); });
+// Run only when called directly (the skill folder is often a symlink, so compare real paths); lint-render.mjs imports this file.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => { console.error(e.message || e); process.exit(1); });
+}

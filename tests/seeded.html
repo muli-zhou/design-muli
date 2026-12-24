@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Seeded faults</title>
+<!-- Every rule in lint-render.mjs fires on this page at 375px; tests/run.mjs checks that. -->
+<style>
+body{margin:0;font:16px/24px system-ui;color:#18181b;background:#fff} main{padding:0 20px}
+.bar{position:sticky;top:0;height:48px;background:#fff;border-bottom:1px solid #e5e5e8;z-index:2}
+.foot{position:fixed;left:0;right:0;bottom:0;height:64px;background:#fff;border-top:1px solid #ccc}
+.pale{color:#8b8b92} .wide{width:600px;height:10px;background:#eee}
+.row{display:flex;width:200px} .row p{flex:0 0 150px;margin:0}
+.x{width:20px;height:20px;padding:0;border:0} input{border:1px solid #cdcdd2;background:#fff;height:44px}
+.cut{width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px} .grid div{height:60px;background:#f5f5f6}
+h2{margin:4px 0 32px} h1{width:9em;font-size:32px;line-height:40px} .off{margin-left:2px}
+</style></head><body><div class="bar"><a href="#deep">到底部</a></div><main>
+<h1>这是会剩两个字的标题吧</h1>
+<p class="pale">浅灰色的说明文字</p><div class="wide"></div>
+<div class="row"><p>左边很长的文字左边很长的文字</p><button>立即预约</button></div>
+<button class="x"><svg width="16" height="16"></svg></button><input placeholder="邮箱">
+<p class="cut">订单 2027-05-14 ¥1,280.00</p><p class="cut">一段没有数字的很长的文字内容</p>
+<ul><li><span>1,280</span></li></ul>
+<div class="grid"><div>甲</div><div>乙</div><div>丙</div><div>丁</div></div>
+<div style="height:1200px"></div><p>这里是一段足够长的正文，用来放在标题的上面，检查标题离上文太近而离下文太远的情况，需要四十个字以上才行。</p>
+<h2 id="deep">标题</h2><p class="off">偏了两像素的段落</p><img src="missing.png" width="80" height="60" alt="x">
+<p>最后一行被底栏挡住</p></main><div class="foot"></div></body></html>

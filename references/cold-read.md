@@ -9,8 +9,8 @@ Cost rises with each tier; pick the lowest one that covers the change.
 | Tier | Change | What to do |
 |---|---|---|
 | T0 | One string, one spacing value or one colour | The gate questions in SKILL.md, answered from the code and the change. No render needed. |
-| T1 | A section or a component | `scripts/lint-design.mjs` and `scripts/lint-copy.mjs`, the `craft.md` floor on the changed part, a check of the changed part against `ai-tells.md`, and the gate questions on real renders at the smallest and largest target sizes, including every overlay and state the change touches. |
-| T2 | A full screen, page, poster, slide set, or any New design | `scripts/lint-design.mjs` and `scripts/lint-copy.mjs` first, then real renders at all target sizes, including every overlay and every state in the state table, a cold read by a fresh reader, triage, and a taste review. |
+| T1 | A section or a component | The three lints (`lint-design.mjs`, `lint-copy.mjs`, `lint-render.mjs`), the `craft.md` floor on the changed part, a check of the changed part against `ai-tells.md`, and the gate questions on real renders at the smallest and largest target sizes, including every overlay and state the change touches. |
+| T2 | A full screen, page, poster, slide set, or any New design | The three lints first, then real renders at all target sizes, including every overlay and every state in the state table, a cold read by a fresh reader, triage, and a taste review. |
 
 Raise the tier when the change touches navigation, grouping between sections, or the first screen.
 
@@ -24,7 +24,7 @@ Raise the tier when the change touches navigation, grouping between sections, or
 
 ## T2 step 1: lint
 
-Run `node scripts/lint-design.mjs <file>` and `node scripts/lint-copy.mjs <file>` before any reader sees the renders. When scripts build the page or its CSS is linked, add `--dump` to the render commands and lint the `.html` files they write, overlays included; the source alone gives a false pass. Fix every hit that is not required by the anchor, then render. Do not spend readers' attention on problems a script can find.
+Run `node scripts/lint-design.mjs <file>`, `node scripts/lint-copy.mjs <file>` and `node scripts/lint-render.mjs <url|file>` (again with `--dark`, and with `--steps` for each overlay) before any reader sees the renders. When scripts build the page or its CSS is linked, add `--dump` to the render commands and lint the `.html` files they write, overlays included; the source alone gives a false pass. `lint-render.mjs` measures the live page, so it needs no dump. Fix every hit that is not required by the anchor, then render. Do not spend readers' attention on problems a script can find.
 
 ## T2 step 2: brief the fresh reader
 
@@ -79,22 +79,28 @@ Then fix and re-render. If round 1 produced any structural fix (position, size, 
 
 ## T2 step 3: taste review
 
-After the cold-read fixes, a strong model (not the small cold reader) compares the renders with the anchor. Give it the new renders side by side with 1–3 anchor renders (the product's existing screens, or pages of the reference design system or brand guide), and `references/ai-tells.md`. Nothing else: no rationale, no principles.
+After the cold-read fixes, a strong model (not the small cold reader) compares the renders with the anchor. Give it the new renders side by side with 1–3 anchor renders (the product's existing screens, or pages of the reference design system or brand guide), and `references/ai-tells.md`. For Improve and Revise, also the before renders. Nothing else: no rationale, no principles. With no anchor renders, drop set A and the comparison in question 1. An optional set C is the closest reference you studied (`direction.md`).
 
 Brief template:
 
 ```
 Image set A is the reference: <the product's existing screens | the reference design system's own pages>.
-Image set B is new work meant to belong with A: <paths>.
+Image set B is new work<, meant to belong with A>: <paths>.
+<Image set C is a studied reference: <paths>.> <Image set D is the old version: <paths>.>
 The attached list describes common signs of generated, templated design.
 
 Answer only these, citing the element and image:
 1. Which elements in B look templated, or unlike A? Say why in one line each (colour, type, spacing, shape, ornament, layout habit).
 2. Which items from the attached list appear in B?
+3. In two lines: what is this about, and what is the one thing you would remember?
+4. With the name covered, could B belong to any product of this kind? Name what is specific to this one, or say nothing is.
+5. <Attract only> Does the idea on the first screen decide anything below it?
+6. <Improve and Revise only; set D is the old version> What did D do better, or what is now harder to find, read or do?
+7. <Only with set C> C is not a style to match. Where is B emptier, more crowded or harder to scan than C?
 Observations only; no redesign.
 ```
 
-Triage each answer: remove the element, or point to the anchor line that requires it. Fix, re-render. One round by default; a second only if the owner asks or the first round changed the layout.
+Triage each answer: remove the element, or point to the anchor line that requires it. "Nothing specific" is fixed with content or structure, never decoration; compare the remembered thing with the Signature line, and treat a mismatch as structural. Every answer to 6 is fixed or kept with a reason. "Looks different from C" is ignored. Fix, re-render. One round by default; a second only if the owner asks or the first round changed the layout.
 
 ## When no subagent tool exists
 

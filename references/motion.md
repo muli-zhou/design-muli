@@ -40,6 +40,7 @@ Exits are shorter than entrances. A spring's duration is its tier's duration × 
 - One lead element moves; others follow with about 20–50ms stagger. Cap the whole sequence at about the large-tier duration.
 - Exits reverse the path of entry.
 - Shared elements grow from what was touched: a popover grows from the point nearest its trigger and follows the side it actually opens on; a context menu grows from the pointer; a card grows into its detail and shrinks back into the same card.
+- What is on screen before and after a change (title, image, total, tab indicator) stays one element: it holds still or travels, and is never faded out while a copy fades in. Before animating, list what stays, leaves and arrives. A surface growing into its detail stays opaque and its text is not stretched; what only the start has is gone in the first third, and what only the end has fades in after about half.
 - Entrances travel a short distance (about 8–24px) and fade in slightly ahead of the movement.
 
 ## 5. Interruptibility
@@ -52,6 +53,7 @@ Exits are shorter than entrances. A spring's duration is its tier's duration × 
 ## 6. Properties
 
 - Animate transform and opacity only; filter sparingly. Never width, height, top, left or margin on things that reflow.
+- One exception: when content opens, closes, is added or removed in the flow, animate that one container's height (`grid-template-rows` 0fr to 1fr, or a measured height) with the move easing and a shorter exit, so that what follows moves with it. One container at a time; under reduced motion it changes at once.
 - No `transition: all`; name the properties.
 - No layout reads and writes interleaved in animation frames.
 
@@ -63,7 +65,8 @@ Exits are shorter than entrances. A spring's duration is its tier's duration × 
 ## 8. Checks
 
 - Read computed values: every `transition` and `animation` names its properties, uses a role token and a tier duration.
-- Frame bursts: `scripts/shot.mjs --steps` with a `burst` step captures start, middle and end of a transition; check the start frame grows from the trigger, the middle frame has no layout jump, the end frame equals the static state.
+- Frame bursts: `scripts/shot.mjs --steps` with a `burst` step captures start, middle and end of a transition; check the start frame grows from the trigger, the middle frame has no layout jump, the end frame equals the static state. Each thing that persists appears once in the middle frame, at full opacity.
+- Burst past the end: frames cover the whole duration plus about 300ms. After the motion ends nothing changes position, size or text rendering, and no frame is blank. Judge motion from frames, not from the code or one settled screenshot.
 - Run the same steps with `--emulate-reduced-motion`: no movement, the end state still arrives.
 - Press feedback: the pressed state appears within about 100ms of input.
 
@@ -74,5 +77,6 @@ Motion smells:
 - linear easing on things that move;
 - scale-up on hover for cards and rows;
 - content that animates in as it scrolls into view;
+- numbers that count up from zero on load or on scroll (a changed number is replaced at once, or moves briefly from its old value when the change matters and is rare);
 - a menu or popover that grows from its own centre instead of from its trigger;
 - an exit as slow as, or slower than, the entrance.
