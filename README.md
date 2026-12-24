@@ -26,7 +26,7 @@ git clone https://github.com/muli-zhou/design-muli ~/.claude/skills/design-muli
 
 Update with `git pull` inside that folder.
 
-The two scripts are optional. `shot.mjs` needs a locally installed Chrome, Chromium or Edge, and Node 22+ for full-page and phone-width captures, `--steps` and `--emulate-reduced-motion` (older Node falls back to viewport-only captures). The skill works without them if you supply screenshots another way.
+The scripts are optional. `shot.mjs` needs a locally installed Chrome, Chromium or Edge, and Node 22+ for full-page and phone-width captures, `--steps`, `--emulate-reduced-motion`, `--now`, `--tz` and `--dump` (older Node falls back to viewport-only captures). The skill works without them if you supply screenshots another way.
 
 ```
 git clone https://github.com/muli-zhou/design-muli ~/.claude/skills/design-muli
@@ -34,7 +34,7 @@ git clone https://github.com/muli-zhou/design-muli ~/.claude/skills/design-muli
 
 在该文件夹里运行 `git pull` 即可更新。
 
-两个脚本是可选的。`shot.mjs` 需要本机安装的 Chrome、Chromium 或 Edge；整页截图、手机宽度截图、`--steps` 和 `--emulate-reduced-motion` 需要 Node 22+（更旧的 Node 只能截可视区域）。不用这两个脚本也可以，只要用别的方式提供截图。
+脚本是可选的。`shot.mjs` 需要本机安装的 Chrome、Chromium 或 Edge；整页截图、手机宽度截图、`--steps`、`--emulate-reduced-motion`、`--now`、`--tz` 和 `--dump` 需要 Node 22+（更旧的 Node 只能截可视区域）。不用这些脚本也可以，只要用别的方式提供截图。
 
 ## Use
 
@@ -68,21 +68,21 @@ Example prompts:
 
 - The main file, `SKILL.md`, is about 120 lines.
 - Each reference file loads only when its condition is met (for example, `copy.md` before writing interface text, `cold-read.md` at a T2 review). New mode loads `tokens.md`, `flows.md`, `ai-tells.md`, `craft.md` and `motion.md` only when it reaches the step that needs them, and `tokens.md` only when the project has no anchor of its own.
-- Reviews come in three tiers. T0 (one string, one spacing value or one colour) is answered from the code; T1 (a section or component) adds the design lint, the craft floor and renders at two sizes, including the states it touches; only T2 (a full screen, page, deck, poster, or any new design) adds a cold read and a taste review. Small changes need neither.
-- The lints run before any reader, so readers do not spend time on problems a script can find.
+- Reviews come in three tiers. T0 (one string, one spacing value or one colour) is answered from the code; T1 (a section or component) adds both lints, the craft floor and renders at two sizes, including the states it touches; only T2 (a full screen, page, deck, poster, or any new design) adds a cold read and a taste review. Small changes need neither.
+- The lints run before any reader, so readers do not spend time on problems a script can find. For pages built by scripts, they run on the page as displayed (`shot.mjs --dump`).
 - The cold reader only reports what it perceives, so a small, cheap model is enough; only the taste review needs a strong model.
 
 - 主文件 `SKILL.md` 约 120 行。
 - 每个参考文件只在满足条件时加载（例如写界面文字之前加载 `copy.md`，T2 评审时加载 `cold-read.md`）。新建模式走到需要的那一步才加载 `tokens.md`、`flows.md`、`ai-tells.md`、`craft.md` 和 `motion.md`，其中 `tokens.md` 只在项目没有自己的锚点时加载。
-- 评审分三档。T0（一处文字、一个间距值或一种颜色）根据代码回答；T1（一个区块或组件）加上设计 lint、工艺底线和两个尺寸的渲染图，包括它涉及的状态；只有 T2（整个界面、页面、幻灯片、海报，或任何新建的设计）才加上冷读和品味审查。小改动两者都不需要。
-- lint 在读者之前运行，读者不必在脚本能找到的问题上花时间。
+- 评审分三档。T0（一处文字、一个间距值或一种颜色）根据代码回答；T1（一个区块或组件）加上两个 lint、工艺底线和两个尺寸的渲染图，包括它涉及的状态；只有 T2（整个界面、页面、幻灯片、海报，或任何新建的设计）才加上冷读和品味审查。小改动两者都不需要。
+- lint 在读者之前运行，读者不必在脚本能找到的问题上花时间。由脚本生成的页面，lint 检查的是实际显示的页面（`shot.mjs --dump`）。
 - 冷读者只报告它看到了什么，所以用小而便宜的模型就够了；只有品味审查需要强模型。
 
 ## Project notes and lessons
 
-Each project keeps a `DESIGN-NOTES.md` with its job, constraints, anchor, tokens, Never list, assets, decisions and rejected approaches. When the owner corrects a design, the agent decides whether the correction is project-specific (it goes into `DESIGN-NOTES.md`) or general. A general correction becomes a proposed lesson; it is added to `LESSONS.md` only after the owner approves it. At about 20 lessons, or when two lessons contradict a principle, they are consolidated into the principles (procedure in `references/evolve.md`). Nothing is committed or pushed automatically.
+Each project keeps a `DESIGN-NOTES.md` with its job, constraints, anchor, tokens, Never list, banned strings, assets, decisions, rejected approaches and release checks. Corrections become checks that run before every later release. When the owner corrects a design, the agent decides whether the correction is project-specific (it goes into `DESIGN-NOTES.md`) or general. A general correction becomes a proposed lesson; it is added to `LESSONS.md` only after the owner approves it. At about 20 lessons, or when two lessons contradict a principle, they are consolidated into the principles (procedure in `references/evolve.md`). Nothing is committed or pushed automatically.
 
-每个项目保存一份 `DESIGN-NOTES.md`，记录任务、约束、锚点、令牌、禁用清单、素材、决定和被否定的做法。所有者纠正设计时，代理判断这次纠正是项目特有的（写进 `DESIGN-NOTES.md`）还是通用的。通用的纠正成为一条待批准的经验条目，所有者批准后才加入 `LESSONS.md`。累积到约 20 条，或有两条与某条原则矛盾时，把它们合并进原则（步骤见 `references/evolve.md`）。不会自动提交或推送。
+每个项目保存一份 `DESIGN-NOTES.md`，记录任务、约束、锚点、令牌、禁用清单、禁用字符串、素材、决定、被否定的做法和发布检查。每次纠正都做成一项检查，以后每次发布前运行。所有者纠正设计时，代理判断这次纠正是项目特有的（写进 `DESIGN-NOTES.md`）还是通用的。通用的纠正成为一条待批准的经验条目，所有者批准后才加入 `LESSONS.md`。累积到约 20 条，或有两条与某条原则矛盾时，把它们合并进原则（步骤见 `references/evolve.md`）。不会自动提交或推送。
 
 ## Files
 
@@ -91,7 +91,7 @@ SKILL.md                  main file: modes, anchor step, attention budget, 12 pr
 assets/tokens.css         default tokens, light and dark, ready to paste
 references/tokens.md      what each default token is for, and what not to use it for
 references/ai-tells.md    the default-kit look, what to do instead, how to check
-references/craft.md       the craft floor: numbered, checkable minimums
+references/craft.md       the craft floor: numbered, checkable minimums, maps included
 references/flows.md       the model (objects, tasks, state table, navigation) and interaction rules
 references/motion.md      easing by role, duration by size, choreography, interruptibility, checks
 references/graphic.md     document pages and attract pages: grid, type, charts, posters
@@ -101,9 +101,10 @@ references/platforms.md   web layout values, native and desktop app notes
 references/cold-read.md   review tiers, rendering, lint, cold-read and taste-review briefs, triage
 references/evolve.md      DESIGN-NOTES.md template, lessons, consolidation
 scripts/shot.mjs          renders full-page PNGs at several widths with local Chrome;
-                          --steps clicks, types and bursts frames to render states and overlays
+                          --steps clicks, types and bursts frames to render states and overlays;
+                          --now and --tz set the clock; --dump saves the visible page for the lints
 scripts/lint-design.mjs   flags off-spec values and default-kit tells
-scripts/lint-copy.mjs     flags copy smells and facts repeated 3 or more times
+scripts/lint-copy.mjs     flags copy smells, over-long rows, banned strings and repeated facts
 LESSONS.md                approved lessons waiting to be consolidated
 CHANGELOG.md              what changed in each version, and why
 VERSION                   current version
@@ -116,7 +117,7 @@ SKILL.md                  主文件：模式、锚点步骤、注意力预算、
 assets/tokens.css         默认令牌，浅色和深色，可以直接粘贴
 references/tokens.md      每个默认令牌用于什么、不用于什么
 references/ai-tells.md    默认套件的观感、改用什么、怎么检查
-references/craft.md       工艺底线：编号、可检查的最低要求
+references/craft.md       工艺底线：编号、可检查的最低要求，包括地图
 references/flows.md       模型（对象、任务、状态表、导航）和交互规则
 references/motion.md      按角色选缓动、按尺寸定时长、编排、可打断、检查
 references/graphic.md     文档型页面和吸引型页面：网格、字体、图表、海报
@@ -126,9 +127,10 @@ references/platforms.md   网页布局数值，原生应用和桌面应用说明
 references/cold-read.md   评审分档、出图、lint、冷读和品味审查的简报、分级
 references/evolve.md      DESIGN-NOTES.md 模板、经验条目、合并
 scripts/shot.mjs          用本机 Chrome 按几个宽度渲染整页 PNG；
-                          --steps 执行点击、输入和连拍，渲染各个状态和浮层
+                          --steps 执行点击、输入和连拍，渲染各个状态和浮层；
+                          --now 和 --tz 设定时钟；--dump 存下可见的页面供 lint 使用
 scripts/lint-design.mjs   标出不合规格的数值和默认套件的特征
-scripts/lint-copy.mjs     标出文案毛病和重复 3 次及以上的事实
+scripts/lint-copy.mjs     标出文案毛病、过长的列表行、禁用字符串和重复的事实
 LESSONS.md                已批准、等待合并的经验条目
 CHANGELOG.md              每个版本改了什么、为什么改
 VERSION                   当前版本

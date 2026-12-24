@@ -11,8 +11,8 @@ English original: ../../references/cold-read.md · 对照译文，供人阅读
 | 档 | 改动 | 做什么 |
 |---|---|---|
 | T0 | 一处文字、一个间距值或一种颜色 | 根据代码和这次改动回答 SKILL.md 里的关卡问题。不需要出图。 |
-| T1 | 一个区块或一个组件 | 运行 `scripts/lint-design.mjs`，对改动部分检查 `craft.md` 的底线，对照 `ai-tells.md` 检查改动部分，并在最小和最大目标尺寸的真实渲染图上回答关卡问题，包括这次改动涉及的每个浮层和状态。 |
-| T2 | 整个界面、页面、海报、一组幻灯片，或任何新建的设计 | 先运行 `scripts/lint-design.mjs`，再出所有目标尺寸的真实渲染图（包括每个浮层和状态表里的每个状态），由新读者做冷读，分级处理，最后做品味审查。 |
+| T1 | 一个区块或一个组件 | 运行 `scripts/lint-design.mjs` 和 `scripts/lint-copy.mjs`，对改动部分检查 `craft.md` 的底线，对照 `ai-tells.md` 检查改动部分，并在最小和最大目标尺寸的真实渲染图上回答关卡问题，包括这次改动涉及的每个浮层和状态。 |
+| T2 | 整个界面、页面、海报、一组幻灯片，或任何新建的设计 | 先运行 `scripts/lint-design.mjs` 和 `scripts/lint-copy.mjs`，再出所有目标尺寸的真实渲染图（包括每个浮层和状态表里的每个状态），由新读者做冷读，分级处理，最后做品味审查。 |
 
 改动涉及导航、区块之间的分组或首屏时，提高一档。
 
@@ -21,11 +21,12 @@ English original: ../../references/cold-read.md · 对照译文，供人阅读
 - 网页：`node scripts/shot.mjs <url|file> --widths 375,768,1280 --out shots/<label>`。产品有深色模式就加 `--dark`。检查可达性时加 `--viewport --scroll bottom`，截取读者滚动之后看到的画面。
 - 原生和桌面应用：在支持的最小和最大尺寸下，从模拟器或运行中的应用截图。
 - 印刷品：按最终尺寸导出 PDF 或 PNG；海报还要另出一版，缩放到从预期距离看的大小（例如 2 米对应 25%）。
+- 与日期有关的内容：用 `--now` 分别渲染之前、当中和之后（`flows.md`）。
 - 交出渲染图之前，每一张你都要自己看过。没看过的渲染图不算已验证。
 
 ## T2 第 1 步：lint
 
-读者看到渲染图之前，先运行 `node scripts/lint-design.mjs <file>` 和 `node scripts/lint-copy.mjs <file>`。锚点没有要求的命中都改掉，然后再出图。脚本能找到的问题，不要占用读者的注意力。
+读者看到渲染图之前，先运行 `node scripts/lint-design.mjs <file>` 和 `node scripts/lint-copy.mjs <file>`。锚点没有要求的命中都改掉，然后再出图。页面由脚本生成，或 CSS 是外链的，就在出图命令里加上 `--dump`，对它写出的 `.html` 运行 lint，浮层也包括在内；只查源文件会得到虚假的通过。脚本能找到的问题，不要占用读者的注意力。
 
 ## T2 第 2 步：给新读者写简报
 
@@ -48,6 +49,7 @@ Answer each question with what you observe. Do not suggest redesigns, and do not
 7. Was there anything you had to read twice, or could not understand?
 8. Is anything repeated? Quote each repeated item and where it appears.
 9. Walk the task from the first image to the last: at which step were you unsure what had happened or what to do next?
+10. For each of these questions, which image and which spot would you go to first? <3–5 questions from the lookup list>
 
 Answer in a numbered list matching the questions. Keep each answer under 60 words.
 ```
@@ -67,6 +69,7 @@ Answer in a numbered list matching the questions. Keep each answer under 60 word
 7. 有没有哪里需要读两遍，或者看不懂？
 8. 有没有重复的内容？原样引出每个重复项，并说明出现在哪里。
 9. 从第一张图到最后一张，把任务走一遍：在哪一步你不确定发生了什么，或不知道下一步该做什么？
+10. 下面每个问题，你会先去哪张图的哪个位置找答案？<3–5 questions from the lookup list>
 
 按问题编号逐条回答。每个回答不超过 60 个词。
 ```
@@ -77,7 +80,7 @@ Answer in a numbered list matching the questions. Keep each answer under 60 word
 
 先把读者对问题 1 的回答（最先看到的三样东西）和任务句里的来意对照。如果最先看到的不是某种来意或必须处理的事项，就必须修改，而且是结构性修改：改位置、大小、对比度或主要按钮，只改文字不够。问题 5 同样处理：读者最先会点的应该是主要操作。
 
-读者在问题 9 里指出的每一步也必须修改：改那个状态的反馈或下一步操作（`flows.md`），然后重新渲染那个状态。
+读者在问题 9 里指出的每一步也必须修改：改那个状态的反馈或下一步操作（`flows.md`），然后重新渲染那个状态。问题 10 里，读者最先去找的位置如果通不到答案，也必须修改：把答案或入口移到他去找的地方。
 
 读者需要自己推算的内容（比较日期、做算术、推断范围或哪些不受影响）也必须修改。改法是在界面里写出结论（原则 5），不能当作可改可不改的措辞。
 
@@ -132,7 +135,7 @@ Observations only; no redesign.
 
 1. 写完并保存这次改动的笔记，然后放到一边：阅读结束之前，不重读笔记、代码或对话。
 2. 写下描述读者的那句话，然后只打开渲染图文件。
-3. 在考虑怎么修改之前，先书面回答上面简报里的九个读者问题。描述图上实际有什么，不写你原本想让它是什么。
+3. 在考虑怎么修改之前，先书面回答上面简报里的十个读者问题。描述图上实际有什么，不写你原本想让它是什么。
 4. 然后再按上面的方法分级处理。品味审查也一样：拿你的渲染图和锚点渲染图，对照 `ai-tells.md` 比较，并说明是自己做的。
 
 ## 报告

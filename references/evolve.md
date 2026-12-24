@@ -18,6 +18,7 @@ Minimal template:
 - Who sees it: <private / team / public>; public channels: <stricter rules, if any>
 - Must be usable on site: <IDs, codes, contacts, offline needs>
 - Assets and licences: <what the owner allows>
+- Private details by channel: <channel> shows <...>, never <...>   (one line per channel: page, public copy, export, feed)
 
 ## References the owner gave
 - <link or file> - <what to take from it, what not to copy>
@@ -32,6 +33,9 @@ Minimal template:
 ## Never
 - <prohibition> - <reason>   (e.g. "no shadow on in-flow cards - grouping is by space")
 
+## Banned strings
+- "<string>" - <why>   (rejected items, retired names, words the owner does not use; `lint-copy.mjs` searches the whole source for these)
+
 ## Model
 - Objects / Tasks / States / Navigation as in `flows.md`, or: <path to FLOWS.md>
 
@@ -41,20 +45,25 @@ Minimal template:
 ## Decisions
 - <date> <decision> - <why, one line>
 
-## Rejected approaches
-- <date> <what was tried> - <why the owner rejected it>
+## Rejected approaches and content
+- <date> <what was tried or suggested> - <why the owner rejected it>
 
 ## Open items
 - <missing information to collect, removed when filled>
+
+## Release checks
+- <command, or what to look at> - <the correction it guards>
 ```
 
-Write a decision when the owner approves or rejects something, not for every edit. When a newer decision replaces an older one, edit the older entry instead of adding a contradicting one below it.
+Write a decision when the owner approves or rejects something, not for every edit. When a newer decision replaces an older one, edit the older entry instead of adding a contradicting one below it. Read Rejected approaches and content before proposing anything; a rejected item that comes back costs more trust than a new mistake.
+
+For anything released more than once, every correction the owner makes becomes a release check: a banned string, an assertion in the project's check script, or a state to render. Run all of them before each release, not only the newest, and compare before and after renders so that nothing else moved. Done when each correction in Decisions or Rejected has a line under Release checks, or a note that it cannot be checked.
 
 ## Skill layer: lessons
 
 When the owner rejects or corrects a design, classify the correction:
 
-- **Project-specific**: it depends on this product's audience, brand, content or constraints ("this app's users are clinicians, keep the clinical terms"). Record it in `DESIGN-NOTES.md` under Decisions or Rejected approaches.
+- **Project-specific**: it depends on this product's audience, brand, content or constraints ("this app's users are clinicians, keep the clinical terms"). Record it in `DESIGN-NOTES.md` under Decisions or Rejected approaches and content.
 - **General**: it would apply to other products, and no existing principle already covers it, or an existing principle produced the wrong result. Propose a lesson.
 
 A lesson has a title and four fields, and no project-identifying detail (no product names, people, places, dates, domains or IDs):

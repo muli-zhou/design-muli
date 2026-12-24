@@ -55,3 +55,8 @@ Undo over confirm, feedback channels and timing rules: `flows.md`.
 ## Dark mode
 30. Light and dark each have a full tuned token set; nothing is a computed inversion. Check: render both; contrast holds; photos are not dimmed.
 31. Floating shadows in dark mode carry a faint light ring so edges stay visible. Check: menus on the dark render.
+
+## Maps
+32. The opening view fits the items of the main task; far outliers (the airport the reader leaves from) do not stretch it. Check: on the opening render, no large area without items; the outliers are still reachable by selecting them.
+33. Every item in the selected view has its name on the map; when labels collide, the selected and the must-act items win. Check: count markers and labels on the smallest render.
+34. The base map covers every place the reader can select, and shows enough (coast, main roads, city names) to tell where that is. Check: select each outermost item and render.

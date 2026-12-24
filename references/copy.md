@@ -4,7 +4,7 @@ Read before writing or editing interface text. The governing rule is principle 5
 
 ## What a string may carry
 
-Names, times and dates, amounts, IDs and codes, status, and warnings the reader must act on. A heading names the section in one to three words. Everything else needs a reason the screen cannot give by form or position.
+Names, times and dates, amounts, IDs and codes, status, and warnings the reader must act on. A heading names the section in one to three words. A proper name the reader may not know (a shop, a clinic, a plan) carries two to six words on what it is: "Harbour Lab · blood tests". Everything else needs a reason the screen cannot give by form or position.
 
 ## Say the conclusion
 
@@ -17,6 +17,8 @@ As the positive half of the rule, write the conclusion the reader would otherwis
 | 「2 本书 5/14 到期。可续借 1 次，续借后到期日 5/28。」 | 「2 本书明天（5/14）到期，还能续借一次，续借后可借到 5/28。」 |
 
 Deleting filler must not delete the one sentence that saves the reader a calculation or a comparison.
+
+For something the reader already knows, give only the fact they decide on at that moment (a nearby shop: when it closes, not how to get there).
 
 ## Delete these
 
@@ -33,7 +35,7 @@ Deleting filler must not delete the one sentence that saves the reader a calcula
 | Disclaimers sprinkled per item | "For reference only" under every chart | 每张图下都写「图仅供参考」 | One line in a legend or a credits page |
 | Advice nobody asked for | "Remember to stay hydrated" in a schedule | 日程里写「记得多喝水」 | Nothing |
 
-`scripts/lint-copy.mjs` flags most of these. The pattern lists live in one array at the top of the script; add to it when a new smell recurs.
+`scripts/lint-copy.mjs` flags most of these, and rows of more than about 60 Chinese characters or 33 words. The pattern lists live in one array at the top of the script; add to it when a new smell recurs.
 
 ## Register
 
@@ -65,6 +67,15 @@ Deleting filler must not delete the one sentence that saves the reader a calcula
 - Use the reader's everyday word, not the data source's, the industry's, or a foreign-language term carried over. Test: would the reader say this word aloud to a friend?
 - One term per concept across the whole product. If the booking flow says "reservation", the receipt does not say "order".
 - When two values look contradictory (planned time vs. deadline), label each by what it is rather than adding a paragraph that explains the difference.
+
+## Text in a language the reader does not speak
+
+For words the reader must show, say or match to a sign:
+- Give three parts: the original script, how to say it in the reader's own alphabet, and the meaning. Text only to be shown can drop the reading.
+- Use the shortest sentence a stranger will understand, not the most polite one; put the noun they will need most on its own line.
+- Keep the original name beside the translated one wherever the reader has to recognise it on a sign, a menu or a map.
+- Showing needs large type on a plain full screen; saying needs one line.
+- Check: a reader who does not know the language can read each "say" line aloud from the render.
 
 ## Mixed Chinese and Latin text
 

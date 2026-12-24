@@ -12,7 +12,7 @@ Write the four parts into `DESIGN-NOTES.md` (or a `FLOWS.md` beside it). Each ha
 
 **3. States.** For each object and each async action, a small table of states and transitions: empty, loading, partial, error, offline, cancelled, expired, permission denied, success, undone, and any domain states (draft, confirmed, past). For each: what the reader sees, and the next action available. Done when no state lacks a visible next action (even if it is "nothing to do; here is when this changes").
 
-**4. Navigation.** Where each object lives, how the reader reaches it from each trigger, how they get back, what the URL and the back button do, and what persists across leaving and returning (filters, scroll position, drafts, the open tab). Done when every screen has a defined way back and every shareable view has a URL.
+**4. Navigation.** Where each object lives, how the reader reaches it from each trigger, how they get back, what the URL and the back button do, and what persists across leaving and returning (filters, scroll position, drafts, the open tab). Then write the lookup list: the 5–10 questions the reader will ask in the middle of the task, including those that cut across objects ("what is still unpaid, and how much?", "which one was that?"). Give each a path of at most two taps from the home screen; add search or a flat list when a collection outgrows about 30 items. Done when every screen has a defined way back, every shareable view has a URL and every lookup question has a path.
 
 ### Worked example: clinic appointment booking
 
@@ -87,3 +87,20 @@ Navigation: Appointments is home; Book opens as a page with its own URL; back fr
 **Rapid and repeated input**
 - Guard double submit: the control shows its in-flight state and ignores repeats. Cancel mid-way works and leaves a consistent state.
 - Check: click the submit control three times quickly; one request goes out.
+
+**Content used on site** (at a counter, at a door, on the move)
+- The first screen of an item's detail holds what the reader will be asked for: the code in large type with Copy, or the QR code on a white ground in both themes. Then, in the order they need it: how to get in, what to bring, address and phone, money and cancellation.
+- New facts that arrive during use (a room number, a changed gate) go into that same place the moment they are known.
+- What is needed where the signal is poor works offline.
+- Check: from the home render, count taps to the code: at most two. Scan the QR from the phone-width render. Reload with the network off.
+
+**Content tied to dates and times**
+- Past, now, next and later look different, and now or next is visible in the first viewport on opening. Past items stay, quieter.
+- A reminder sits on the day the reader can still act on it, not on the day it is about. It leaves the strip when its time passes; badges and counts drop it at the same moment.
+- Compute countdowns in the time zone of the place, and name the zone when the reader's device may be in another.
+- Check: render with `shot.mjs --now` before, during, just after and long after, and once with `--tz` set to another zone. No expired prompt, no wrong countdown, no blank screen, no lost item.
+
+**Handing off to another app** (maps, calendar, phone, mail)
+- Open the object there; do not start an action the reader did not choose (show the place, not start navigation). When readers commonly use more than one app for it, let them choose.
+- Pass an exact identifier (coordinates, full address, time with zone). A bare name makes the other app guess.
+- Check: open every hand-off in the receiving app; it lands on the right object at the right time. If you cannot, report it as not verified.

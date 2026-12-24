@@ -27,6 +27,8 @@ Each principle: the rule, why it holds, a failure example (a generic before and 
 | confusing, where am I / 看不懂、找不到在哪 | grouping, headings, navigation model, back (6, 8, `flows.md`) |
 | looks AI-made, templated / AI 味、像模板 | `ai-tells.md`, the anchor |
 | cheap / 廉价 | content and facts first (5, 12), then alignment and the type scale (`craft.md`) |
+| hard to use on the spot, can't find my booking / 现场不好用、找不到 | lookup list, content used on site, hand-offs (`flows.md`) |
+| out of date, contradicts itself / 过期了、对不上 | old copies of a changed fact (4), content tied to dates (`flows.md`) |
 | slow, laggy / 慢、卡 | loading and optimistic rules (`flows.md`), motion durations (`motion.md`) |
 
 When two principles conflict, the reader's job (1) decides. The pairs that most often collide are listed in SKILL.md, Revise step 4.
@@ -46,7 +48,7 @@ When two principles conflict, the reader's job (1) decides. The pairs that most 
 
 ## 2. Triggers first, then frequency
 
-**Rule.** Every trigger from the job sentence gets a visible answer in the first viewport. Anything that will cost the reader if missed (an expiry, a deadline, a failure, a safety issue) is the protagonist: at the top, with its action attached, stated per principle 5 (what, by when, the consequence, what is still fine). This placement is required. The other triggers' answers sit at second emphasis: larger type or first position in their group, never an ordinary row inside a reference table. Space follows frequency too: history, logs and reference tables go below or beside, in the lower or narrower position, never the prime half. Below that, prime positions (tab bar slots, the top of the first screen, the first row) go to what is used most in the real usage situation, not in the planning phase. Temporary content lives in a strip that disappears when done, not in a permanent section. Design every state up front: build the state table in `flows.md` (empty, loading, error, partial, finished, offline, expired, very long text, missing image, and the domain's own states) and give each a design.
+**Rule.** Every trigger from the job sentence gets a visible answer in the first viewport. Anything that will cost the reader if missed (an expiry, a deadline, a failure, a safety issue) is the protagonist: at the top, with its action attached, stated per principle 5 (what, by when, the consequence, what is still fine). This placement is required. The other triggers' answers sit at second emphasis: larger type or first position in their group, never an ordinary row inside a reference table. Space follows frequency too: history, logs and reference tables go below or beside, in the lower or narrower position, never the prime half. Below that, prime positions (tab bar slots, the top of the first screen, the first row) go to what is used most in the real usage situation, not in the planning phase. Temporary content lives in a strip that disappears when done, not in a permanent section. Only the prompt disappears: the finished, past or cancelled item stays in its own list, marked as such, so the reader can look back. Design every state up front: build the state table in `flows.md` (empty, loading, error, partial, finished, offline, expired, very long text, missing image, and the domain's own states) and give each a design.
 
 **Why.** The reader came for one of a few reasons; if the answer is not in view, the screen does not do its job, however well it is edited. Content that matters during planning gets prominence while the designer builds but is not needed in use, and a section that empties leaves a gap in the most valuable space.
 
@@ -58,7 +60,7 @@ When two principles conflict, the reader's job (1) decides. The pairs that most 
 - Every other trigger's answer is at second emphasis in the first viewport, not a row in a table.
 - History, logs and reference tables occupy neither the top nor the wider column.
 - For each prime slot, state how often it is used in the main moment of use; the least-used slot should not outrank a more-used item placed lower.
-- Render with all tasks done and with no data: no blank region taller than about a third of the viewport, and no heading over nothing.
+- Render with all tasks done and with no data: no blank region taller than about a third of the viewport, and no heading over nothing. Every finished item can still be opened from its list.
 - Each state in the list above has a render or a written decision.
 
 ## 3. One protagonist, seen first
@@ -92,10 +94,11 @@ When two principles conflict, the reader's job (1) decides. The pairs that most 
 - The top strip holds only the kinds above, at most 4 items, ordered by time; advice, background and options stay out.
 - A warning style or action button appears once per must-act item.
 - A duration, price or time lives in one field in the data; other places read from it. Where two values describe the same thing differently (planned time vs. booking deadline), each is labelled by what it is.
+- After a fact changes or an item is dropped, search the whole source for the old value and the old name: main line, details, reminders, maps, exports, image names. Zero hits, or each remaining hit is labelled as history.
 
 ## 5. Words carry only what the reader does not know
 
-**Rule.** Interface text carries names, times, amounts, IDs, status and must-know warnings, and it states the conclusion the reader would otherwise have to compute. A must-act sentence says what, by when, the consequence, and what is still fine, in one or two plain sentences built only from given facts; a derived value is never presented as a fact, and when one helps, the arithmetic is shown ("14 seats × $12"). Remove sentences that explain how to use the interface; affordance comes from form and position (a chevron, a row that looks tappable). No marketing voice, no exclamation marks. Buttons use the shortest verb. Use the reader's everyday vocabulary, not the data source's or the industry's. Do not add an explanation the reader did not ask for.
+**Rule.** Interface text carries names, times, amounts, IDs, status and must-know warnings, and it states the conclusion the reader would otherwise have to compute. A must-act sentence says what, by when, the consequence, and what is still fine, in one or two plain sentences built only from given facts; a derived value is never presented as a fact, and when one helps, the arithmetic is shown ("14 seats × $12"). Remove sentences that explain how to use the interface; affordance comes from form and position (a chevron, a row that looks tappable). No marketing voice, no exclamation marks. Buttons use the shortest verb. Use the reader's everyday vocabulary, not the data source's or the industry's. Do not add an explanation the reader did not ask for. The exception is a proper name the reader may not recognise: add two to six words saying what it is or sells.
 
 **Why.** Every extra sentence costs attention and makes the product sound generated. Most readers already know a row with a chevron opens.
 
@@ -105,6 +108,7 @@ When two principles conflict, the reader's job (1) decides. The pairs that most 
 - Run `scripts/lint-copy.mjs`; resolve or consciously keep each hit.
 - For each string on the render, ask what the reader learns from it that the screen does not already show; if nothing, delete it. Deleting filler never deletes the one sentence that saves a calculation or comparison.
 - For each must-act sentence: what, by when, consequence, what is still fine; no derived date or total stated without its source or arithmetic.
+- For each proper name on the render: could the reader say what it is without opening it?
 - Each button label is one or two words and starts with a verb or names the object.
 - Full rules and examples: `copy.md`.
 
@@ -181,7 +185,7 @@ Choosing an overlay:
 
 ## 11. Real imagery or none
 
-**Rule.** Real material or none: photos, artwork, product shots or the work itself, never filler illustration or stock decoration; with no real material, the design uses typography, space and hairlines. An image shows what the reader will actually get: the right place, the right variant (the selected colour, the ordered model), the right season. Use imagery where it conveys an impression (places, experiences, products, food) and lead with it there; on Attract surfaces (SKILL.md) a real focal image leads when one exists, otherwise type is the focal element; leave it off logistics (delivery steps, checkout, forms). Each image appears once per page. Diagrams carry readable labels (names, mode, time) or are removed. Images have a stable aspect ratio, a placeholder colour, and a layout that works with no image (no grey box). Text over an image sits on a scrim with at least 4.5:1 contrast.
+**Rule.** Real material or none: photos, artwork, product shots or the work itself, never filler illustration or stock decoration; with no real material, the design uses typography, space and hairlines. Within one set of like items, either all have an image or none do. An image shows what the reader will actually get: the right place, the right variant (the selected colour, the ordered model), the right season. Use imagery where it conveys an impression (places, experiences, products, food) and lead with it there; on Attract surfaces (SKILL.md) a real focal image leads when one exists, otherwise type is the focal element; leave it off logistics (delivery steps, checkout, forms). Each image appears once per page. Diagrams and maps carry readable labels (names, mode, time) and tell the reader something the text beside them does not, or are removed (map rules: `craft.md`). Images have a stable aspect ratio, a placeholder colour, and a layout that works with no image (no grey box). Text over an image sits on a scrim with at least 4.5:1 contrast.
 
 **Why.** The right image tells the reader in a second what something will feel like. A wrong or off-season image misleads, and an unlabelled diagram adds weight without information.
 
@@ -189,10 +193,11 @@ Choosing an overlay:
 
 **Check.**
 - For each image: is it the actual subject, variant and season? Does it appear elsewhere on the page?
+- In each set of like items, count those with and without an image: one of the counts is zero.
 - No image sits on a logistics item, and no image is filler illustration, stock decoration or a placeholder.
 - Every diagram's labels are legible at the smallest target size.
 - Render with images blocked: the layout holds, with no empty boxes.
-- Asset and licence limits come from the owner's answer about who will see it, not from your own caution.
+- Limits on assets, licences and the owner's own private details come from the owner's answer about who will see it, not from your own caution.
 
 ## 12. Every fact is verified
 

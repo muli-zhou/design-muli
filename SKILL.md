@@ -19,7 +19,7 @@ Read `DESIGN-NOTES.md` in the project if it exists (format in `references/evolve
 ### New
 
 1. Write the job sentence: who uses this, in what moment, on what medium and sizes, to do what, and the reader's triggers (the 1–3 situations that bring them here, e.g. "card about to expire", "is it free?"). Classify each screen as Utility or Attract (below). Done when it fits two lines; if the job of any feature is unclear, ask before building.
-2. Ask the constraints the owner decides: who will see it, what must be usable on site (IDs, codes, contact details), which assets and licences are acceptable, which references or guidelines to follow. Done when each answer is written in `DESIGN-NOTES.md`; anything shown on a public channel has its own, stricter rules written there too.
+2. Ask the constraints the owner decides: who will see it, what must be usable on site (IDs, codes, contact details), which private details each channel may show (the gated page, a public copy, an export or feed), which assets and licences are acceptable, which references or guidelines to follow. Done when each answer is written in `DESIGN-NOTES.md`, per channel, with stricter rules for public ones. Then apply the answers; do not reopen a decided question out of your own caution.
 3. **Anchor first.** Before any visual work, choose the visual anchor, taking the first source that exists: (a) the project's own design system, Figma file or brand guide; (b) a public design system the owner names, with its real published values; (c) the default tokens in `assets/tokens.css` (`references/tokens.md`). Write the chosen values and the project's Never list (each prohibition with its reason) into `DESIGN-NOTES.md`. Done when every colour, type size, weight, font, radius, shadow, control height and duration the build will use is written there; the build uses nothing outside it.
 4. Ask for real material: brand colour, fonts, logo, photos or artwork. Done when each is listed in `DESIGN-NOTES.md` or marked "none". If there is none, use only typography, space and hairlines, with no filler illustration or decorative icons.
 5. List the content. Give each item a frequency in the moment of use, a layer (main line, key point, detail) and a certainty (confirmed, optional, pending). Done when every item has all three.
@@ -42,10 +42,10 @@ Read `DESIGN-NOTES.md` in the project if it exists (format in `references/evolve
 The owner usually names a symptom and expects you to find its cause, not only to fix the spot they pointed at.
 
 1. Restate the symptom in one line and locate it on the render. The symptom table at the top of `references/principles.md` says where to look first.
-2. Name the principle, tell or craft item it violates. Then sweep the whole product for other instances. Done when the list of instances is complete, not sampled.
+2. Name the principle, tell or craft item it violates. Then sweep the whole product for other instances; when a fact changed or an item was rejected, search for the old string in the source, data, exports and image names. Done when the list of instances is complete, not sampled.
 3. If the owner suggested a specific widget or fix, weigh it against the principle and propose the best fix with a one-line reason; say so when it differs from the suggestion.
 4. Fix at the cause, within the anchor. Check the fix against its neighbours: restraint against prominence (3), dedup against the must-act strip (4), subtraction against grouping (6), collapsing against shortening (7), visual calm against reachable navigation (8).
-5. Pass the review gate. Then classify the correction as project-specific or general (`references/evolve.md`).
+5. Pass the review gate. Then classify the correction as project-specific or general, and turn it into a check that runs before every later release (`references/evolve.md`).
 
 ## Attention budget: Utility or Attract
 
@@ -57,9 +57,9 @@ Classify each screen before designing it; many products have both kinds.
 ## The 12 principles
 
 1. **Job first.** Name the one job this surface does for the reader in the moment of use, and the triggers that bring them; prefer fewer items.
-2. **Triggers first, then frequency.** Every trigger gets a visible answer in the first viewport: the must-act item at the top with its action, the others at second emphasis, never as a plain table row. After that, space follows frequency: history and reference go lower or narrower, and temporary content disappears when done.
+2. **Triggers first, then frequency.** Every trigger gets a visible answer in the first viewport: the must-act item at the top with its action, the others at second emphasis, never as a plain table row. After that, space follows frequency: history and reference go lower or narrower, and finished items leave the top but stay findable, marked as finished.
 3. **One protagonist, seen first.** Exactly one element is at the top emphasis level, and it is seen first by a clear margin; having none is as wrong as having several. Keeping other emphasis scarce does not mean weakening the protagonist's contrast or character.
-4. **Say it once.** Each fact appears once per screen and has one source. When the top strip states a must-act item, the lower instance is the bare fact, with no second warning or button.
+4. **Say it once.** Each fact appears once per screen and has one source; when it changes, no old copy is left anywhere. When the top strip states a must-act item, the lower instance is the bare fact, with no second warning or button.
 5. **Words carry only what the reader does not know, including the conclusion they would otherwise compute.** No how-to-use sentences, marketing voice or exclamation marks; the shortest verb on buttons; the reader's everyday words; derived numbers show their arithmetic.
 6. **Make grouping visible.** Items of one kind share one form; sibling sections get sibling headings and clear separation.
 7. **Three layers for long content.** A short main line, at most two key points, and details in one shared overlay pattern, not expanded inline.
@@ -74,10 +74,10 @@ Classify each screen before designing it; many products have both kinds.
 Pick the tier by the size of the change; details and the reader briefs are in `references/cold-read.md`.
 
 - **T0** (one string, one spacing value or one colour): answer the gate questions below from the code and the change.
-- **T1** (a section or component): `lint-design.mjs`, the craft floor on the changed part, a check of the changed part against `ai-tells.md`, and the gate questions on real renders at the smallest and largest target sizes, including every overlay and state the change touches.
-- **T2** (a full screen, page, deck, poster, or any New design): `lint-design.mjs`, real renders, a cold read by a fresh reader, then a taste review against anchor renders; with renders of every overlay and every state in the state table; triage, fix, re-render. A second cold-read round is required after any structural fix; skip round 2 only when round 1 changed wording alone.
+- **T1** (a section or component): `lint-design.mjs` and `lint-copy.mjs`, the craft floor on the changed part, a check of the changed part against `ai-tells.md`, and the gate questions on real renders at the smallest and largest target sizes, including every overlay and state the change touches.
+- **T2** (a full screen, page, deck, poster, or any New design): `lint-design.mjs` and `lint-copy.mjs`, real renders, a cold read by a fresh reader, then a taste review against anchor renders; with renders of every overlay and every state in the state table; triage, fix, re-render. A second cold-read round is required after any structural fix; skip round 2 only when round 1 changed wording alone.
 
-Render overlays and states with `shot.mjs --steps` (bursts for transitions): at T1 every overlay and state the change touches, at T2 every overlay and every state in the state table. List them in the report; a state not rendered is reported as not verified.
+Render overlays and states with `shot.mjs --steps` (bursts for transitions): at T1 every overlay and state the change touches, at T2 every overlay and every state in the state table. List them in the report; a state not rendered is reported as not verified. When scripts build the page or its CSS is linked, run both lints on the `.html` files from `shot.mjs --dump`; a lint that prints NOT CHECKED has not passed.
 
 The gate questions:
 1. Glance at a 25% render for 3 seconds: what is seen first? It must be the protagonist (a trigger or the must-act item). If nothing stands out, or several things do, fix.
@@ -88,7 +88,8 @@ The gate questions:
 6. With the page scrolled to the bottom, are back and the primary action still visible and at least 44px to hit?
 7. Does every number have a source?
 8. Does every colour, size, radius, shadow and font on the render come from the spec in `DESIGN-NOTES.md`, and is every ai-tells hit either removed or required by the anchor?
-9. Has every state and overlay been rendered and looked at, and does every action show feedback within about 100ms?
+9. Has every state and overlay been rendered and looked at (content tied to dates: before, during and after, with `--now`), and does every action show feedback within about 100ms?
+10. In the middle of the task, can the reader reach whatever they will be asked for, or will ask about (a code, an address, what is still unpaid), in at most two taps?
 
 Report every change with before and after renders, and say what was not verified (real device, real app, print size, gestures).
 
@@ -97,7 +98,7 @@ Report every change with before and after renders, and say what was not verified
 - `references/tokens.md` and `assets/tokens.css`: when the project has no anchor of its own.
 - `references/ai-tells.md`: before building any New screen, and at every T1 and T2 gate.
 - `references/craft.md`: when building or auditing components.
-- `references/flows.md`: before any screen in New (step 6); then for multi-step tasks, forms, anything with async or destructive actions, and navigation changes.
+- `references/flows.md`: before any screen in New (step 6); then for content used on site or tied to dates, hand-offs to other apps, multi-step tasks, forms, anything with async or destructive actions, and navigation changes.
 - `references/motion.md`: for anything that animates, or when the owner says stiff, dead or janky.
 - `references/graphic.md`: for decks, reports, portfolios, posters and one-pagers.
 - `references/principles.md`: when auditing, when two principles seem to conflict, or when you need a principle's check.
@@ -105,13 +106,13 @@ Report every change with before and after renders, and say what was not verified
 - `references/platforms.md`: when the target is not a single phone-width web page, and when choosing an overlay.
 - `references/cold-read.md`: at every T2 gate, and when no subagent tool is available.
 - `references/evolve.md`: when creating `DESIGN-NOTES.md`, at the end of a task, and whenever the owner rejects or corrects a design.
-- `scripts/shot.mjs`: full-page PNGs at several widths with local Chrome. `node scripts/shot.mjs <url|file> --widths 375,768,1280 [--dark] [--viewport --scroll bottom] [--steps steps.json] [--emulate-reduced-motion]`; steps format in the script header.
+- `scripts/shot.mjs`: full-page PNGs at several widths with local Chrome. `node scripts/shot.mjs <url|file> --widths 375,768,1280 [--dark] [--viewport --scroll bottom] [--steps steps.json] [--emulate-reduced-motion] [--now 2027-05-14T14:30] [--tz <zone>] [--dump]`; `--now` sets the page's clock, `--dump` saves the visible page as HTML for the lints; steps format in the script header.
 - `scripts/lint-design.mjs`: flags off-spec values and default-kit tells. `node scripts/lint-design.mjs <file.html|file.css>`. Advisory.
-- `scripts/lint-copy.mjs`: flags copy smells and facts repeated 3 or more times. `node scripts/lint-copy.mjs <file.html>`. Advisory.
+- `scripts/lint-copy.mjs`: flags copy smells, rows that are paragraphs, strings banned in `DESIGN-NOTES.md`, and facts repeated 3 or more times. `node scripts/lint-copy.mjs <file.html ...> [--notes DESIGN-NOTES.md]`. Advisory.
 
 ## Delegating
 
-When handing work to a subagent, include in the brief: the job sentence, the anchor and Never list from `DESIGN-NOTES.md`, the references the owner gave, rejected approaches, the principles the task touches, and the completion check. Without the anchor, the subagent falls back to the model's default look.
+When handing work to a subagent, include in the brief: the job sentence, the anchor and Never list from `DESIGN-NOTES.md`, the references the owner gave, rejected approaches and banned strings, the principles the task touches, and the completion check. Without the anchor, the subagent falls back to the model's default look.
 
 ## Scope
 

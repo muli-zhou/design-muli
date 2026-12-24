@@ -2,6 +2,7 @@
 // Advisory design lint for an HTML or CSS file. No dependencies. Always exits 0.
 // Reports off-spec values and default-kit tells; each finding points to references/ai-tells.md or craft.md.
 // Usage: node lint-design.mjs <file.html|file.css>
+// Reads only the CSS inside the file. For linked or script-made styles, lint the .html written by shot.mjs --dump.
 // Each hit needs a decision: remove it, or point to the anchor line in DESIGN-NOTES.md that requires it.
 
 import { readFileSync } from 'node:fs';
@@ -62,7 +63,7 @@ const COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)
 const sizes = new Map(), families = new Map(), weights = new Map();
 const note = (map, key, r) => { if (!map.has(key)) map.set(key, []); map.get(key).push(r); };
 for (const r of rules) for (const d of r.decls) {
-  if (d.prop.startsWith('--') || /var\(/.test(d.val) && !/^font$/.test(d.prop)) continue;
+  if (d.prop.startsWith('--') || !d.val || /var\(/.test(d.val) && !/^font$/.test(d.prop)) continue;
   if (d.prop === 'font-size') note(sizes, d.val, r);
   if (d.prop === 'font-family' && !/^(inherit|initial|unset)$/.test(d.val)) note(families, d.val.replace(/\s+/g, ' '), r);
   if (d.prop === 'font-weight') note(weights, { normal: '400', bold: '700' }[d.val] || d.val, r);
@@ -146,7 +147,10 @@ if (animates && !hasReducedMotion) add('Transitions or animations without a pref
 
 // ---------- Report ----------
 console.log(`lint-design: ${file}  (${rules.length} rules)`);
-if (!findings.length) console.log('\nNo findings.');
+const linked = isHtml ? [...src.matchAll(/<link\b[^>]*\brel\s*=\s*["']?stylesheet\b[^>]*>/gi)].length : 0;
+if (linked) console.log(`\nNOT CHECKED: ${linked} linked stylesheet${linked > 1 ? 's' : ''}. Lint each CSS file, or the page written by shot.mjs --dump.`);
+if (isHtml && !rules.length) console.log('\nNOT CHECKED: no CSS found in this file, so this is not a clean result.');
+else if (!findings.length) console.log('\nNo findings.');
 for (const f of findings) {
   console.log(`\n- ${f.title}  -> ${f.ref}`);
   for (const it of f.items.slice(0, 8)) console.log(`    ${it}`);

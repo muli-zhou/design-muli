@@ -9,8 +9,8 @@ Cost rises with each tier; pick the lowest one that covers the change.
 | Tier | Change | What to do |
 |---|---|---|
 | T0 | One string, one spacing value or one colour | The gate questions in SKILL.md, answered from the code and the change. No render needed. |
-| T1 | A section or a component | `scripts/lint-design.mjs`, the `craft.md` floor on the changed part, a check of the changed part against `ai-tells.md`, and the gate questions on real renders at the smallest and largest target sizes, including every overlay and state the change touches. |
-| T2 | A full screen, page, poster, slide set, or any New design | `scripts/lint-design.mjs` first, then real renders at all target sizes, including every overlay and every state in the state table, a cold read by a fresh reader, triage, and a taste review. |
+| T1 | A section or a component | `scripts/lint-design.mjs` and `scripts/lint-copy.mjs`, the `craft.md` floor on the changed part, a check of the changed part against `ai-tells.md`, and the gate questions on real renders at the smallest and largest target sizes, including every overlay and state the change touches. |
+| T2 | A full screen, page, poster, slide set, or any New design | `scripts/lint-design.mjs` and `scripts/lint-copy.mjs` first, then real renders at all target sizes, including every overlay and every state in the state table, a cold read by a fresh reader, triage, and a taste review. |
 
 Raise the tier when the change touches navigation, grouping between sections, or the first screen.
 
@@ -19,11 +19,12 @@ Raise the tier when the change touches navigation, grouping between sections, or
 - Web: `node scripts/shot.mjs <url|file> --widths 375,768,1280 --out shots/<label>`. Add `--dark` if the product has a dark mode. For reachability, add `--viewport --scroll bottom` to capture what the reader sees after scrolling.
 - Native and desktop apps: screenshots from the simulator or the running app at the smallest and largest supported sizes.
 - Print: export to PDF or PNG at final size; for posters, also a version scaled to how it looks from the intended distance (e.g. 25% for 2 m).
+- Content tied to dates: repeat with `--now` before, during and after (`flows.md`).
 - Look at every render yourself before handing them on. A render you have not looked at does not count as verified.
 
 ## T2 step 1: lint
 
-Run `node scripts/lint-design.mjs <file>` and `node scripts/lint-copy.mjs <file>` before any reader sees the renders. Fix every hit that is not required by the anchor, then render. Do not spend readers' attention on problems a script can find.
+Run `node scripts/lint-design.mjs <file>` and `node scripts/lint-copy.mjs <file>` before any reader sees the renders. When scripts build the page or its CSS is linked, add `--dump` to the render commands and lint the `.html` files they write, overlays included; the source alone gives a false pass. Fix every hit that is not required by the anchor, then render. Do not spend readers' attention on problems a script can find.
 
 ## T2 step 2: brief the fresh reader
 
@@ -46,6 +47,7 @@ Answer each question with what you observe. Do not suggest redesigns, and do not
 7. Was there anything you had to read twice, or could not understand?
 8. Is anything repeated? Quote each repeated item and where it appears.
 9. Walk the task from the first image to the last: at which step were you unsure what had happened or what to do next?
+10. For each of these questions, which image and which spot would you go to first? <3–5 questions from the lookup list>
 
 Answer in a numbered list matching the questions. Keep each answer under 60 words.
 ```
@@ -56,7 +58,7 @@ The reader sentence is one line, e.g. "a patient checking tomorrow's appointment
 
 First, compare the reader's answer to question 1 (the first three things seen) with the triggers in the job sentence. If the first thing seen is not a trigger or the must-act item, that is a must-fix, and it is structural: change position, size, contrast or the primary button, not wording. Do the same for question 5: the first thing the reader would tap should be the primary action.
 
-Also a must-fix: any step the reader named in question 9; fix the state's feedback or next action (`flows.md`), then re-render that state.
+Also a must-fix: any step the reader named in question 9; fix the state's feedback or next action (`flows.md`), then re-render that state. The same goes for any question in 10 where the reader's first spot does not lead to the answer: move the answer or the entry to where they looked.
 
 Also a must-fix: anything the reader had to work out (compare dates, do arithmetic, infer scope or what is still fine). Fix it by stating the conclusion in the interface (principle 5), not by treating it as optional wording.
 
@@ -100,7 +102,7 @@ Do the read yourself from the renders alone, and say in the report that the read
 
 1. Finish and save your notes on the change, then set them aside: do not reread them, the code or the conversation until the read is done.
 2. Write the reader sentence, then open only the render files.
-3. Answer the nine reader questions in the brief above in writing before forming any opinion about fixes. Describe what is on the image, not what you meant it to be.
+3. Answer the ten reader questions in the brief above in writing before forming any opinion about fixes. Describe what is on the image, not what you meant it to be.
 4. Only then triage as above. For the taste review, compare your renders with the anchor renders against `ai-tells.md` the same way, and say it was self-performed.
 
 ## Report

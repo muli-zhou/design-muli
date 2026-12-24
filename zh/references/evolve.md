@@ -8,7 +8,7 @@ English original: ../../references/evolve.md · 对照译文，供人阅读
 
 在被设计项目的根目录保存一份 `DESIGN-NOTES.md`。每次任务开始时读它。任务改变了决定、令牌或参考时，结束时更新它。每份委派简报都附上其中的相关部分。
 
-最小模板（各节依次是：任务；所有者的约束，即谁会看到、现场必须能用到什么、素材和授权；所有者给的参考；锚点，即来源和链接；令牌，即带角色的颜色、字号和行高、字重、字体、间距、圆角、阴影、控件高度、时长和缓动，以及时间、日期和分隔符的格式；禁用清单，每条禁令附理由；模型，即按 `flows.md` 写的对象、任务、状态、导航，或指向 `FLOWS.md` 的路径；素材，即品牌色、字体、标志、照片或作品图；决定；被否定的做法；待补充事项）：
+最小模板（各节依次是：任务；所有者的约束，即谁会看到、现场必须能用到什么、素材和授权，以及每个渠道可以显示哪些私人信息；所有者给的参考；锚点，即来源和链接；令牌，即带角色的颜色、字号和行高、字重、字体、间距、圆角、阴影、控件高度、时长和缓动，以及时间、日期和分隔符的格式；禁用清单，每条禁令附理由；禁用字符串，即被否定的内容、停用的名称和所有者不用的词，`lint-copy.mjs` 会在整个源文件里搜索它们；模型，即按 `flows.md` 写的对象、任务、状态、导航，或指向 `FLOWS.md` 的路径；素材，即品牌色、字体、标志、照片或作品图；决定；被否定的做法和内容；待补充事项；发布检查，即命令或要看的地方，以及它防的是哪次纠正）：
 
 ```markdown
 # Design notes
@@ -20,6 +20,7 @@ English original: ../../references/evolve.md · 对照译文，供人阅读
 - Who sees it: <private / team / public>; public channels: <stricter rules, if any>
 - Must be usable on site: <IDs, codes, contacts, offline needs>
 - Assets and licences: <what the owner allows>
+- Private details by channel: <channel> shows <...>, never <...>   (one line per channel: page, public copy, export, feed)
 
 ## References the owner gave
 - <link or file> - <what to take from it, what not to copy>
@@ -34,6 +35,9 @@ English original: ../../references/evolve.md · 对照译文，供人阅读
 ## Never
 - <prohibition> - <reason>   (e.g. "no shadow on in-flow cards - grouping is by space")
 
+## Banned strings
+- "<string>" - <why>   (rejected items, retired names, words the owner does not use; `lint-copy.mjs` searches the whole source for these)
+
 ## Model
 - Objects / Tasks / States / Navigation as in `flows.md`, or: <path to FLOWS.md>
 
@@ -43,20 +47,25 @@ English original: ../../references/evolve.md · 对照译文，供人阅读
 ## Decisions
 - <date> <decision> - <why, one line>
 
-## Rejected approaches
-- <date> <what was tried> - <why the owner rejected it>
+## Rejected approaches and content
+- <date> <what was tried or suggested> - <why the owner rejected it>
 
 ## Open items
 - <missing information to collect, removed when filled>
+
+## Release checks
+- <command, or what to look at> - <the correction it guards>
 ```
 
-所有者批准或否定某项内容时才记一条决定，不必每次编辑都记。新决定取代旧决定时，直接修改旧的那条，不要在下面另加一条与之矛盾的。
+所有者批准或否定某项内容时才记一条决定，不必每次编辑都记。新决定取代旧决定时，直接修改旧的那条，不要在下面另加一条与之矛盾的。提出任何建议之前，先读 Rejected approaches and content；被否定过的内容再次出现，比犯新错更损害信任。
+
+凡是要发布不止一次的东西，所有者的每次纠正都做成一项发布检查：一个禁用字符串、项目检查脚本里的一条断言，或一个要渲染的状态。每次发布前全部运行，不只运行最新的；再对比改前和改后的渲染图，确认别处没有变动。完成标准：Decisions 或 Rejected 里的每次纠正，在 Release checks 下都有一行，或注明无法检查。
 
 ## Skill 层：经验条目
 
 所有者否定或纠正设计时，先给这次纠正归类：
 
-- **项目特有**：它取决于这个产品的受众、品牌、内容或约束（「这个应用的用户是临床医生，保留临床术语」）。记进 `DESIGN-NOTES.md` 的 Decisions 或 Rejected approaches 下。
+- **项目特有**：它取决于这个产品的受众、品牌、内容或约束（「这个应用的用户是临床医生，保留临床术语」）。记进 `DESIGN-NOTES.md` 的 Decisions 或 Rejected approaches and content 下。
 - **通用**：它也适用于其他产品，并且现有原则都没有涵盖，或者某条现有原则导致了错误的结果。这时提出一条经验条目。
 
 一条经验条目有一个标题和四个字段，不含能识别项目的细节（不写产品名、人名、地名、日期、域名或编号）。四个字段依次是：症状，用通用的说法写读者看到或感到了什么；规则，防止问题出现的一行规则；检查，在渲染图或成品上怎样看出来；日期：

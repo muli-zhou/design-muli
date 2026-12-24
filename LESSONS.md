@@ -12,4 +12,10 @@ Format:
 - Date: <YYYY-MM-DD>
 ```
 
-No open lessons. Lessons already consolidated are listed in CHANGELOG.md.
+Lessons already consolidated are listed in CHANGELOG.md.
+
+## Running late has no design
+- Symptom: a timed plan reads well until the first delay; then the reader has to rebuild the rest of the day by hand, on a phone, in a hurry.
+- Rule: in a time-ordered plan, each fixed point shows the latest time to leave for it, and each long or queue-prone item names what to drop or use instead.
+- Check: take the render, move "now" one hour past a flexible item, and ask a fresh reader what to skip; they can answer from the screen alone.
+- Date: 2026-12-24

@@ -1,12 +1,18 @@
 #!/usr/bin/env node
 // Render a page at several widths with a locally installed Chrome, Chromium, Edge or Brave.
 // No dependencies. Node 22+ uses the DevTools protocol (full-page, --dark, --scroll, --steps,
-// --emulate-reduced-motion); older Node falls back to Chrome's --screenshot flag (viewport-height only).
+// --emulate-reduced-motion, --now, --tz, --dump); older Node falls back to Chrome's --screenshot flag (viewport-height only).
 //
 // Usage:
 //   node shot.mjs <url|file> [--widths 375,768,1280] [--out shots] [--name page]
 //                 [--dark] [--viewport] [--height 900] [--scroll <px|bottom>]
 //                 [--scale 1] [--wait 600] [--steps steps.json] [--emulate-reduced-motion]
+//                 [--now 2027-05-14T14:30] [--tz Europe/Paris] [--dump]
+//
+// --now sets the page's clock (read in --tz, else in the local zone) and lets it run on from there; use it to render
+//   the same screen before, during and after a date the content depends on.
+// --dump also writes, beside each PNG, an .html of what is visible at that moment, after scripts have run, with all
+//   its stylesheets inlined. Lint that file when the page is built by scripts or links its CSS.
 //
 // --steps runs a JSON array of steps after load, in order, at each width, and writes only the shots it asks for:
 //   {"click": "css selector"}  {"hover": "selector"}  {"type": "selector", "text": "..."}
@@ -22,7 +28,7 @@ import { basename, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 function parseArgs(argv) {
-  const o = { widths: [375, 768, 1280], out: 'shots', dark: false, viewport: false, height: 0, scroll: null, scale: 1, wait: 600, steps: null, reduced: false };
+  const o = { widths: [375, 768, 1280], out: 'shots', dark: false, viewport: false, height: 0, scroll: null, scale: 1, wait: 600, steps: null, reduced: false, now: null, tz: null, dump: false };
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -38,6 +44,9 @@ function parseArgs(argv) {
     else if (a === '--wait') o.wait = Number(next());
     else if (a === '--steps') o.steps = next();
     else if (a === '--emulate-reduced-motion') o.reduced = true;
+    else if (a === '--now') o.now = next();
+    else if (a === '--tz') o.tz = next();
+    else if (a === '--dump') o.dump = true;
     else if (a === '-h' || a === '--help') o.help = true;
     else rest.push(a);
   }
@@ -115,8 +124,51 @@ async function launchWithCdp(chrome) {
     const l = (m) => { if (m.method === method) { listeners.splice(listeners.indexOf(l), 1); res(m); } };
     listeners.push(l);
   });
+  const on = (method, fn) => {
+    const l = (m) => { if (m.method === method) fn(m); };
+    listeners.push(l);
+    return () => listeners.splice(listeners.indexOf(l), 1);
+  };
   const close = () => { try { ws.close(); } catch {} proc.kill(); setTimeout(() => rmSync(profile, { recursive: true, force: true }), 300); };
-  return { send, once, close };
+  return { send, once, on, close };
+}
+
+// Runs in the page before its own scripts: shifts Date so that "now" is the given moment and keeps ticking.
+const CLOCK = (now) => `(() => { const Real = Date; const shift = new Real(${JSON.stringify(now)}).getTime() - Real.now();
+  globalThis.Date = new Proxy(Real, {
+    construct: (T, a, N) => Reflect.construct(T, a.length ? a : [Real.now() + shift], N),
+    apply: () => new Real(Real.now() + shift).toString(),
+    get: (T, k) => (k === 'now' ? () => Real.now() + shift : T[k]),
+  }); })()`;
+
+// Runs in the page: serialises only what is displayed (closed dialogs, hidden panels and collapsed details are dropped).
+const DUMP = `(() => {
+  const copy = document.documentElement.cloneNode(true);
+  const from = [...document.documentElement.querySelectorAll('*')], to = [...copy.querySelectorAll('*')];
+  from.forEach((el, i) => {
+    if (el.closest('head, select, svg') || ['BR', 'WBR', 'SOURCE'].includes(el.tagName)) return;
+    if (!el.checkVisibility({ visibilityProperty: true }) && getComputedStyle(el).display !== 'contents') to[i].remove();
+  });
+  copy.querySelectorAll('script, style, link[rel~="stylesheet"], template, noscript').forEach((el) => el.remove());
+  copy.querySelector('head').append(document.createElement('style'));
+  return '<!doctype html>' + copy.outerHTML;
+})()`;
+
+async function dump(b, png) {
+  // Ask the protocol for the CSS: the page itself may not read stylesheets from another origin or from file://.
+  const sheets = [];
+  const off = b.on('CSS.styleSheetAdded', (m) => sheets.push(m.params.header.styleSheetId));
+  await b.send('DOM.enable');
+  await b.send('CSS.enable');
+  let css = '';
+  for (const styleSheetId of sheets) css += `\n${(await b.send('CSS.getStyleSheetText', { styleSheetId })).text}\n`;
+  await b.send('CSS.disable');
+  off();
+  const { result, exceptionDetails } = await b.send('Runtime.evaluate', { returnByValue: true, expression: DUMP });
+  if (exceptionDetails) throw new Error(`--dump failed: ${exceptionDetails.exception?.description || exceptionDetails.text}`);
+  const file = png.replace(/\.png$/, '.html');
+  writeFileSync(file, result.value.replace('<style></style></head>', () => `<style>${css}</style></head>`));
+  console.log(file);
 }
 
 async function shootCdp(chrome, o, url, files) {
@@ -127,6 +179,8 @@ async function shootCdp(chrome, o, url, files) {
       { name: 'prefers-color-scheme', value: o.dark ? 'dark' : 'light' },
       { name: 'prefers-reduced-motion', value: o.reduced ? 'reduce' : 'no-preference' },
     ] });
+    if (o.tz) await b.send('Emulation.setTimezoneOverride', { timezoneId: o.tz });
+    if (o.now) await b.send('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK(o.now) });
     for (const w of o.widths) {
       const vh = o.height || (w < 640 ? 812 : w < 1024 ? 1024 : 800);
       const mobile = w < 768;
@@ -139,7 +193,7 @@ async function shootCdp(chrome, o, url, files) {
       clearTimeout(timer);
       await sleep(o.wait);
       if (o.stepList) {
-        await runSteps(b, o.stepList, (label) => files(w, label), { w, vh, mobile, scale: o.scale });
+        await runSteps(b, o.stepList, (label) => files(w, label), { w, vh, mobile, scale: o.scale, dump: o.dump });
         continue;
       }
       if (o.viewport) {
@@ -158,6 +212,7 @@ async function shootCdp(chrome, o, url, files) {
       const file = files(w);
       writeFileSync(file, Buffer.from(data, 'base64'));
       console.log(file);
+      if (o.dump) await dump(b, file);
     }
   } finally {
     b.close();
@@ -217,6 +272,7 @@ async function runSteps(b, steps, fileFor, m) {
       const file = fileFor(st.shot);
       await capture(b, file, st.full, m);
       console.log(file);
+      if (m.dump) await dump(b, file);
     } else if (st.burst) {
       const { name = `burst${i}`, frames = 4, interval = 80 } = st.burst;
       const t0 = Date.now();
@@ -255,7 +311,7 @@ function shootCli(chrome, o, url, files) {
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help || !o.target) {
-    console.log('Usage: node shot.mjs <url|file> [--widths 375,768,1280] [--out shots] [--name page] [--dark] [--viewport] [--height N] [--scroll <px|bottom>] [--scale 1] [--wait 600] [--steps steps.json] [--emulate-reduced-motion]');
+    console.log('Usage: node shot.mjs <url|file> [--widths 375,768,1280] [--out shots] [--name page] [--dark] [--viewport] [--height N] [--scroll <px|bottom>] [--scale 1] [--wait 600] [--steps steps.json] [--emulate-reduced-motion] [--now 2027-05-14T14:30] [--tz Europe/Paris] [--dump]');
     process.exit(o.help ? 0 : 1);
   }
   const chrome = findChrome();
@@ -263,17 +319,18 @@ async function main() {
     console.error('No Chrome, Chromium, Edge or Brave found. Install one or set CHROME_PATH.');
     process.exit(1);
   }
+  if (o.now && Number.isNaN(Date.parse(o.now))) throw new Error(`--now is not a date: ${o.now} (use e.g. 2027-05-14T14:30)`);
   const url = toUrl(o.target);
   const name = o.name || (basename(o.target, extname(o.target)).replace(/[^\w.-]+/g, '_') || 'page');
   mkdirSync(o.out, { recursive: true });
-  const suffix = `${o.dark ? '-dark' : ''}${o.reduced ? '-rm' : ''}${o.viewport ? '-vp' : ''}${o.scroll != null ? `-scroll-${o.scroll}` : ''}`;
+  const suffix = `${o.dark ? '-dark' : ''}${o.reduced ? '-rm' : ''}${o.viewport ? '-vp' : ''}${o.scroll != null ? `-scroll-${o.scroll}` : ''}${o.now ? `-at-${o.now.replace(/[^\dT+-]/g, '')}` : ''}`;
   const files = (w, label) => join(o.out, `${name}-${w}${suffix}${label ? `-${label.replace(/[^\w.-]+/g, '_')}` : ''}.png`);
   if (o.steps) {
     o.stepList = JSON.parse(readFileSync(o.steps, 'utf8'));
     if (!Array.isArray(o.stepList)) throw new Error('--steps file must hold a JSON array of steps');
   }
   if (typeof WebSocket === 'function') await shootCdp(chrome, o, url, files);
-  else if (o.steps || o.reduced) throw new Error('--steps and --emulate-reduced-motion need Node 22 or later (the DevTools protocol path). Upgrade Node, or capture states by hand.');
+  else if (o.steps || o.reduced || o.now || o.tz || o.dump) throw new Error('--steps, --emulate-reduced-motion, --now, --tz and --dump need Node 22 or later (the DevTools protocol path). Upgrade Node, or capture states by hand.');
   else shootCli(chrome, o, url, files);
 }
 

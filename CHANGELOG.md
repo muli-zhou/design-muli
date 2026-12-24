@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0 - 2026-12-24
+
+From one long-running project: a page revised many times and used on a phone while out.
+
+- `scripts/shot.mjs --dump` saves the page as displayed, scripts run and CSS inlined, for the lints. Both lints now print NOT CHECKED when the text or CSS is not in the file; before, a page built by scripts passed with "none".
+- `scripts/shot.mjs --now` and `--tz` set the page's clock and time zone, for rendering before, during and after a date.
+- `scripts/lint-copy.mjs`: flags list rows over about 60 Chinese characters or 33 words; searches the whole source for the strings under "Banned strings" in `DESIGN-NOTES.md`; reads text per element instead of per source line; accepts several files.
+- Principle 2 corrected: only the prompt disappears when something is done; the finished item stays in its list, marked. The old wording led to finished items being removed.
+- Principle 4: after a fact changes or an item is dropped, search for the old value everywhere, exports and image names included. Revise step 2 does the same.
+- Principle 5 and `copy.md`: unfamiliar proper names say what they are; familiar things give only the deciding fact; new section on text the reader must show or say in a language they do not speak.
+- Principle 11 and `craft.md`: like items all have an image or none do; three map rules (opening view, labels, base map).
+- `flows.md`: a lookup list in the navigation model; rules with checks for content used on site, content tied to dates and times, and hand-offs to other apps.
+- Review gate: T1 and T2 run both lints; question 9 covers dates; question 10 asks whether what the reader will need mid-task is at most two taps away. The cold read gains the matching question 10.
+- `evolve.md`: the `DESIGN-NOTES.md` template gains private details by channel, banned strings, rejected content and release checks; every correction becomes a check that runs before each later release.
+- New step 2: once the owner has decided what may be shown, apply it and do not reopen it.
+- Two symptoms added to the table in `principles.md`; one open lesson in `LESSONS.md`.
+
 ## 0.5.0 - 2026-11-26
 
 - New `references/flows.md`: a model built before any screen (objects with one home and one name, a shortest path per trigger, a state table where every state has a visible next action, a navigation model), with a worked clinic-booking example; rules with checks for validation, destructive actions, choice controls, overlays, feedback channels, timing, loading and optimistic updates, keyboard and gestures, and repeated input.
