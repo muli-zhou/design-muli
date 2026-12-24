@@ -29,6 +29,8 @@ Each principle: the rule, why it holds, a failure example (a generic before and 
 | cheap / 廉价 | content and facts first (5, 12), then alignment and the type scale (`craft.md`) |
 | hard to use on the spot, can't find my booking / 现场不好用、找不到 | lookup list, content used on site, hand-offs (`flows.md`) |
 | out of date, contradicts itself / 过期了、对不上 | old copies of a changed fact (4), content tied to dates (`flows.md`) |
+| bland, forgettable, could be anyone's / 平淡、没记忆点 | the idea, the signature, thin sections (`direction.md`) |
+| something jumps, cut off, wraps badly / 会跳、被挡住、换行难看 | `lint-render.mjs`, text that does not fit (`craft.md`), overlays (`flows.md`) |
 | slow, laggy / 慢、卡 | loading and optimistic rules (`flows.md`), motion durations (`motion.md`) |
 
 When two principles conflict, the reader's job (1) decides. The pairs that most often collide are listed in SKILL.md, Revise step 4.
@@ -114,7 +116,7 @@ When two principles conflict, the reader's job (1) decides. The pairs that most 
 
 ## 6. Make grouping visible
 
-**Rule.** Items of one kind share one row or card form. Sibling sections get sibling headings and clear separation (a gap clearly larger than the gaps inside each). Before deleting a heading, divider or gap, check whether it carries grouping or orientation.
+**Rule.** Items of one kind share one row or card form. Sibling sections get sibling headings and clear separation (a gap at least twice the gaps inside each). Separate with the weakest means that is still seen: space, then a hairline between items of one group, then one pale fill, and a border only for a thing that is itself an object (an input, a selectable card, a file). One means per area, never a box inside a box. Before deleting a heading, divider or gap, check whether it carries grouping or orientation.
 
 **Why.** Readers infer structure from form before reading a word. A different form reads as a different group; a missing gap merges two groups.
 
@@ -122,6 +124,7 @@ When two principles conflict, the reader's job (1) decides. The pairs that most 
 
 **Check.**
 - Blur or shrink the render: each section reads as one block, and sibling blocks are distinguishable.
+- Gap between groups ÷ largest gap inside ≥ 2; no text block outside a control has more than one bordered or filled ancestor.
 - Within each group every item has the same structure (same order of fields, same image placement).
 - Each sibling section has a heading of the same level, or all have none.
 - For each deletion in the diff: what separated these two things before, and what separates them now?
@@ -185,7 +188,7 @@ Choosing an overlay:
 
 ## 11. Real imagery or none
 
-**Rule.** Real material or none: photos, artwork, product shots or the work itself, never filler illustration or stock decoration; with no real material, the design uses typography, space and hairlines. Within one set of like items, either all have an image or none do. An image shows what the reader will actually get: the right place, the right variant (the selected colour, the ordered model), the right season. Use imagery where it conveys an impression (places, experiences, products, food) and lead with it there; on Attract surfaces (SKILL.md) a real focal image leads when one exists, otherwise type is the focal element; leave it off logistics (delivery steps, checkout, forms). Each image appears once per page. Diagrams and maps carry readable labels (names, mode, time) and tell the reader something the text beside them does not, or are removed (map rules: `craft.md`). Images have a stable aspect ratio, a placeholder colour, and a layout that works with no image (no grey box). Text over an image sits on a scrim with at least 4.5:1 contrast.
+**Rule.** Real material or none: photos, artwork, product shots or the work itself, never filler illustration or stock decoration; with no real material, the design uses typography, space and hairlines. Product views come from the owner's files, else from captures of the real product running, with no personal data in view; build a sample screen only when it cannot be run, with values that read as samples. Within one set of like items, either all have an image or none do. An image shows what the reader will actually get: the right place, the right variant (the selected colour, the ordered model), the right season. Use imagery where it conveys an impression (places, experiences, products, food) and lead with it there; on Attract surfaces (SKILL.md) a real focal image leads when one exists, otherwise type is the focal element; leave it off logistics (delivery steps, checkout, forms). Each image appears once per page. Diagrams and maps carry readable labels (names, mode, time) and tell the reader something the text beside them does not, or are removed (map rules: `craft.md`). Images have a stable aspect ratio, a placeholder colour, and a layout that works with no image (no grey box). Text over an image sits on a scrim with at least 4.5:1 contrast.
 
 **Why.** The right image tells the reader in a second what something will feel like. A wrong or off-season image misleads, and an unlabelled diagram adds weight without information.
 
@@ -201,7 +204,7 @@ Choosing an overlay:
 
 ## 12. Every fact is verified
 
-**Rule.** Every number, time, distance, price and opening hour comes from a source, checked, never estimated. Values you could not verify are marked as such ("about", "unconfirmed"). Give ranges where conditions vary ("about 25 min, allow 40 in snow"). When the owner says "check", check every instance, not a sample.
+**Rule.** Every number, time, distance, price and opening hour comes from a source, checked, never estimated. Values you could not verify are marked as such ("about", "unconfirmed"). Give ranges where conditions vary ("about 25 min, allow 40 in snow"). No invented quote, customer logo, rating or count: without real ones the section does not exist. A missing fact the reader needs to act on gets a plainly marked blank and a line in Open items. Facts the product generates at run time carry their source at the claim (`ai-interfaces.md`). When the owner says "check", check every instance, not a sample.
 
 **Why.** A wrong time breaks the screen however good it looks. Estimates presented as facts are found out when the reader relies on them.
 
@@ -210,4 +213,5 @@ Choosing an overlay:
 **Check.**
 - Every numeric value has a source in the data or in `DESIGN-NOTES.md`.
 - Unverified values carry a visible mark.
+- Every quote, logo, count and success message has a source or a working request; a form with no endpoint shows no success message.
 - After a "check it" request, the report states how many values were checked out of how many exist.

@@ -3,6 +3,8 @@
 // Reports off-spec values and default-kit tells; each finding points to references/ai-tells.md or craft.md.
 // Usage: node lint-design.mjs <file.html|file.css>
 // Reads only the CSS inside the file. For linked or script-made styles, lint the .html written by shot.mjs --dump.
+// A clean result says nothing about utility classes in component source, script-drawn charts or key handlers; and what
+// only the layout shows (contrast, wrapping, covered text) is measured by lint-render.mjs.
 // Each hit needs a decision: remove it, or point to the anchor line in DESIGN-NOTES.md that requires it.
 
 import { readFileSync } from 'node:fs';
@@ -38,6 +40,13 @@ let hasReducedMotion = false;
 for (const { css, line0 } of chunks) {
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
   if (/prefers-reduced-motion/.test(clean)) hasReducedMotion = true;
+  // Ranges inside @media (hover: hover)
+  const hoverRanges = [];
+  for (const m of clean.matchAll(/@media[^{]*\bhover\s*:\s*hover[^{]*\{/g)) {
+    let depth = 1, i = m.index + m[0].length;
+    for (; i < clean.length && depth; i++) depth += clean[i] === '{' ? 1 : clean[i] === '}' ? -1 : 0;
+    hoverRanges.push([m.index, i]);
+  }
   for (const m of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sel = m[1].trim().replace(/\s+/g, ' ');
     if (sel.startsWith('@')) continue;
@@ -45,7 +54,7 @@ for (const { css, line0 } of chunks) {
       const i = d.indexOf(':');
       return i < 0 ? null : { prop: d.slice(0, i).trim().toLowerCase(), val: d.slice(i + 1).trim() };
     }).filter((d) => d && d.prop);
-    rules.push({ sel, decls, line: line0 + lineAt(clean, m.index) - 1 });
+    rules.push({ sel, decls, line: line0 + lineAt(clean, m.index) - 1, hoverOk: hoverRanges.some(([a, z]) => m.index >= a && m.index < z) });
   }
 }
 
@@ -66,7 +75,7 @@ for (const r of rules) for (const d of r.decls) {
   if (d.prop.startsWith('--') || !d.val || /var\(/.test(d.val) && !/^font$/.test(d.prop)) continue;
   if (d.prop === 'font-size') note(sizes, d.val, r);
   if (d.prop === 'font-family' && !/^(inherit|initial|unset)$/.test(d.val)) note(families, d.val.replace(/\s+/g, ' '), r);
-  if (d.prop === 'font-weight') note(weights, { normal: '400', bold: '700' }[d.val] || d.val, r);
+  if (d.prop === 'font-weight' && !/^(inherit|initial|unset)$/.test(d.val)) note(weights, { normal: '400', bold: '700' }[d.val] || d.val, r);
   if (d.prop === 'font') {
     const fs = d.val.match(/(\d+(?:\.\d+)?(?:px|rem|em|pt))(?:\/\S+)?/); if (fs) note(sizes, fs[1], r);
     const fw = d.val.match(/\b([1-9]00|bold)\b/); if (fw) note(weights, fw[1] === 'bold' ? '700' : fw[1], r);
@@ -89,7 +98,7 @@ for (const r of rules) {
 add(`${literals.length} colour literals outside tokens`, 'craft.md #1, tokens.md', literals);
 
 // ---------- Tells ----------
-const shadows = [], gradients = [], dashed = [], stripes = [], eyebrows = [], pills = [], transAll = [];
+const shadows = [], gradients = [], dashed = [], stripes = [], eyebrows = [], pills = [], transAll = [], accents = [], mono = [], hovers = [];
 let animates = false;
 for (const r of rules) {
   const props = Object.fromEntries(r.decls.map((d) => [d.prop, d.val]));
@@ -106,14 +115,20 @@ for (const r of rules) {
     if ((d.prop === 'transition' && (/\ball\b/.test(v) || /^[\d.]+m?s\b/.test(v))) || (d.prop === 'transition-property' && /\ball\b/.test(v))) transAll.push(`${d.prop}: ${d.val} at ${where(r)}`);
     if (/^(transition|animation)(-name|-duration)?$/.test(d.prop) && !/^none$/.test(v)) animates = true;
   }
+  if (/(^|[\s,>])(h[1-3]|[\w.-]*(?:title|headline))\s*>?\s*(em|i|span|mark|strong|b)\b/i.test(r.sel) && (props.color || props.background || props['background-image'] || props['font-family'] || /italic/.test(props['font-style'] || ''))) accents.push(where(r));
+  if (/mono/i.test(resolve(`${props['font-family'] || ''} ${props.font || ''}`)) && /label|caption|eyebrow|meta\b|kicker|badge|tag\b|\bth\b|nav|heading|title|h[1-6]\b/i.test(r.sel)) mono.push(where(r));
+  if (/:hover/.test(r.sel) && (!r.hoverOk || /:focus|:active/.test(r.sel.replace(/:not\([^)]*\)/g, '')))) hovers.push(where(r));
   if (/uppercase/.test(props['text-transform'] || '') && props['letter-spacing'] && !/^(0|normal|0em|0px)$/.test(props['letter-spacing'])) eyebrows.push(where(r));
 }
 add(`${shadows.length} box-shadow declarations`, 'ai-tells.md (shadow on in-flow cards); craft.md: floating surfaces only', shadows);
 add(`${gradients.length} gradients`, 'ai-tells.md (gradients, glow, glass)', gradients);
-add(`${dashed.length} dashed borders`, 'ai-tells.md (dashed pending)', dashed);
+add(`${dashed.length} dashed borders`, 'ai-tells.md (dashed pending); a limit or forecast line in a chart is fine', dashed);
 add(`${stripes.length} coloured left stripes of 3px or more`, 'ai-tells.md (left-stripe callout)', stripes);
 add(`${eyebrows.length} uppercase + letter-spaced labels`, 'ai-tells.md (eyebrow labels)', eyebrows);
 add(`${pills.length} pill or circle radii (fine on square avatars and switches)`, 'ai-tells.md (status pills)', pills);
+add(`${accents.length} rules that style part of a heading`, 'ai-tells.md (one word of a heading in another colour)', accents);
+add(`${mono.length} uses of monospace on labels, captions or titles`, 'ai-tells.md (monospace labels); craft.md #6', mono);
+add(`${hovers.length} :hover outside @media (hover: hover), or joined with :focus or :active`, 'craft.md #17', hovers);
 add(`${transAll.length} transitions on all properties`, 'craft.md #23', transAll);
 
 // ---------- Cream page background ----------

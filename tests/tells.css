@@ -1,0 +1,5 @@
+/* Faults for lint-design.mjs; tests/run.mjs checks that each is reported. */
+h1 em { color: #a3f; font-style: normal; }
+.card-label { font-family: ui-monospace, monospace; }
+.row:hover, .row:focus-visible { background: #eee; }
+@media (hover: hover) { .ok:hover { background: #eee; } }

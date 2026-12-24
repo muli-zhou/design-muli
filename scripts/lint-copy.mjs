@@ -29,6 +29,12 @@ const PATTERNS = [
   // Chatty filler
   ['filler', /\b(heads[- ]up|pro tip|don't forget|remember to|note that|please note)\b/i, 'chatty filler; state the warning itself'],
   ['filler', /温馨提示|小贴士|友情提示|别忘了|记得|请注意/, '口语化提示；直接写要注意的事'],
+  // Raw errors and leaked values
+  ['raw-error', /\b(undefined|NaN|\[object Object\]|Error:? \d{3}|HTTP \d{3}|status code|\w+(Error|Exception)\b(?=[:\s]|$)|ECONN\w+)/, 'raw or empty error; say what did not load, what is safe, and offer Retry'],
+  ['raw-error', /\b(request failed|something went wrong|an error (has )?occurred)\b/i, 'empty error; say what did not load, what is safe, and offer Retry'],
+  ['raw-error', /系统异常|未知错误|请求失败|服务器错误|错误码|出错了/, '原始或空洞的报错；写清什么没加载出来、数据是否安全，并给出重试'],
+  // Strings of facts, changes with no base
+  ['dot-run', /[^·]·[^·]+·[^·]/, 'three or more parts joined by dots; use lines or columns'],
   // Exclamation
   ['exclamation', /[!！]/, 'exclamation mark'],
 ];

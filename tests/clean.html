@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Clean</title>
+<!-- No rule in lint-render.mjs fires on this page at any width; tests/run.mjs checks that. Uses assets/tokens.css. -->
+<link rel="stylesheet" href="../assets/tokens.css"><style>
+html{scroll-padding-block:56px 88px} main{max-width:640px;margin:0 auto;padding:var(--sp-6) 20px 120px}
+.bar{position:sticky;top:0;height:48px;display:flex;align-items:center;padding:0 20px;background:var(--page);border-bottom:1px solid var(--hairline)}
+.bar a{display:inline-flex;min-width:44px;align-items:center;min-height:44px;color:var(--ink)}
+.foot{position:fixed;inset:auto 0 0;padding:12px 20px;background:var(--page);border-top:1px solid var(--hairline)}
+.btn{height:44px;padding:0 var(--sp-4);border:0;border-radius:var(--r-sm);background:var(--accent);color:var(--on-accent);white-space:nowrap;flex-shrink:0}
+h1{font-size:var(--fs-28);line-height:var(--lh-28);margin:0 0 var(--sp-2)} h2{font-size:var(--fs-20);line-height:var(--lh-20);margin:var(--sp-8) 0 var(--sp-3)} p{margin:0 0 var(--sp-3)}
+.cap{font-size:var(--fs-14);color:var(--text-3)} label{display:block} input{box-sizing:border-box;width:100%;height:44px;border:1px solid var(--border-input);border-radius:var(--r-sm);padding:0 12px;background:var(--page);color:var(--ink)}
+ul{list-style:none;margin:0;padding:0} li{display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;border-bottom:1px solid var(--hairline)}
+</style></head><body><nav class="bar"><a href="#pay">付款</a></nav><main>
+<h1>预约详情</h1><p class="cap">周二 14:30，三楼诊室</p>
+<h2>费用</h2><ul><li><span>挂号</span><span>¥50</span></li><li><span>化验</span><span>¥1,280</span></li></ul>
+<h2 id="pay">付款</h2><p>到诊前付清即可。取消预约后，已付的费用在三个工作日内退回原来的账户。</p>
+<label for="m">手机号</label><input id="m" type="tel" placeholder="11 位数字">
+</main><div class="foot"><button class="btn">付款</button></div></body></html>

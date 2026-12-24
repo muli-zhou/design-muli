@@ -11,8 +11,8 @@ English original: ../../references/cold-read.md · 对照译文，供人阅读
 | 档 | 改动 | 做什么 |
 |---|---|---|
 | T0 | 一处文字、一个间距值或一种颜色 | 根据代码和这次改动回答 SKILL.md 里的关卡问题。不需要出图。 |
-| T1 | 一个区块或一个组件 | 运行 `scripts/lint-design.mjs` 和 `scripts/lint-copy.mjs`，对改动部分检查 `craft.md` 的底线，对照 `ai-tells.md` 检查改动部分，并在最小和最大目标尺寸的真实渲染图上回答关卡问题，包括这次改动涉及的每个浮层和状态。 |
-| T2 | 整个界面、页面、海报、一组幻灯片，或任何新建的设计 | 先运行 `scripts/lint-design.mjs` 和 `scripts/lint-copy.mjs`，再出所有目标尺寸的真实渲染图（包括每个浮层和状态表里的每个状态），由新读者做冷读，分级处理，最后做品味审查。 |
+| T1 | 一个区块或一个组件 | 运行三个 lint（`lint-design.mjs`、`lint-copy.mjs`、`lint-render.mjs`），对改动部分检查 `craft.md` 的底线，对照 `ai-tells.md` 检查改动部分，并在最小和最大目标尺寸的真实渲染图上回答关卡问题，包括这次改动涉及的每个浮层和状态。 |
+| T2 | 整个界面、页面、海报、一组幻灯片，或任何新建的设计 | 先运行这三个 lint，再出所有目标尺寸的真实渲染图（包括每个浮层和状态表里的每个状态），由新读者做冷读，分级处理，最后做品味审查。 |
 
 改动涉及导航、区块之间的分组或首屏时，提高一档。
 
@@ -26,7 +26,7 @@ English original: ../../references/cold-read.md · 对照译文，供人阅读
 
 ## T2 第 1 步：lint
 
-读者看到渲染图之前，先运行 `node scripts/lint-design.mjs <file>` 和 `node scripts/lint-copy.mjs <file>`。锚点没有要求的命中都改掉，然后再出图。页面由脚本生成，或 CSS 是外链的，就在出图命令里加上 `--dump`，对它写出的 `.html` 运行 lint，浮层也包括在内；只查源文件会得到虚假的通过。脚本能找到的问题，不要占用读者的注意力。
+读者看到渲染图之前，先运行 `node scripts/lint-design.mjs <file>`、`node scripts/lint-copy.mjs <file>` 和 `node scripts/lint-render.mjs <url|file>`（最后一个再加 `--dark` 运行一次，并对每个浮层用 `--steps` 各运行一次）。锚点没有要求的命中都改掉，然后再出图。页面由脚本生成，或 CSS 是外链的，就在出图命令里加上 `--dump`，对它写出的 `.html` 运行 lint，浮层也包括在内；只查源文件会得到虚假的通过。`lint-render.mjs` 测量的是运行中的页面，不需要 `--dump`。脚本能找到的问题，不要占用读者的注意力。
 
 ## T2 第 2 步：给新读者写简报
 
@@ -101,33 +101,45 @@ Answer in a numbered list matching the questions. Keep each answer under 60 word
 
 ## T2 第 3 步：品味审查
 
-冷读的问题改完之后，由一个强模型（不是做冷读的小模型）把渲染图和锚点对比。给它新的渲染图，并排放上 1–3 张锚点渲染图（产品现有的界面，或参考设计系统、品牌手册里的页面），再附上 `references/ai-tells.md`。其他都不给：不给设计理由，也不给原则。
+冷读的问题改完之后，由一个强模型（不是做冷读的小模型）把渲染图和锚点对比。给它新的渲染图，并排放上 1–3 张锚点渲染图（产品现有的界面，或参考设计系统、品牌手册里的页面），再附上 `references/ai-tells.md`。改进和修改时，还要给改前的渲染图。其他都不给：不给设计理由，也不给原则。没有锚点渲染图时，去掉图片组 A 和问题 1 里的对比。可以另加图片组 C，即你研究过的最接近的参考（`direction.md`）。
 
 简报模板（发给模型的是英文版；中文版仅供对照）：
 
 ```
 Image set A is the reference: <the product's existing screens | the reference design system's own pages>.
-Image set B is new work meant to belong with A: <paths>.
+Image set B is new work<, meant to belong with A>: <paths>.
+<Image set C is a studied reference: <paths>.> <Image set D is the old version: <paths>.>
 The attached list describes common signs of generated, templated design.
 
 Answer only these, citing the element and image:
 1. Which elements in B look templated, or unlike A? Say why in one line each (colour, type, spacing, shape, ornament, layout habit).
 2. Which items from the attached list appear in B?
+3. In two lines: what is this about, and what is the one thing you would remember?
+4. With the name covered, could B belong to any product of this kind? Name what is specific to this one, or say nothing is.
+5. <Attract only> Does the idea on the first screen decide anything below it?
+6. <Improve and Revise only; set D is the old version> What did D do better, or what is now harder to find, read or do?
+7. <Only with set C> C is not a style to match. Where is B emptier, more crowded or harder to scan than C?
 Observations only; no redesign.
 ```
 
 ```
 图片组 A 是参照：<the product's existing screens | the reference design system's own pages>。
-图片组 B 是新做的，要和 A 属于同一产品：<paths>。
+图片组 B 是新做的<，要和 A 属于同一产品>：<paths>。
+<图片组 C 是研究过的参考：<paths>。> <图片组 D 是旧版：<paths>。>
 附带的清单列出了生成式、套模板设计的常见迹象。
 
-只回答下面两个问题，并指明元素和图片：
+只回答下面的问题，并指明元素和图片：
 1. B 里哪些元素像套模板，或与 A 不一致？每条用一行说明原因（颜色、字体、间距、形状、装饰、布局习惯）。
 2. 附带清单里的哪些项出现在 B 里？
+3. 用两行回答：这是关于什么的？你会记住的那一样东西是什么？
+4. 遮住名称后，B 能不能属于任何一个同类产品？说出哪些是这个产品特有的，没有就说没有。
+5. <仅限吸引型> 首屏上的构思有没有决定下方的任何内容？
+6. <仅限改进和修改；图片组 D 是旧版> D 在哪些地方做得更好？或者，现在哪些内容更难找、更难读、更难操作？
+7. <仅在有图片组 C 时> C 不是要模仿的风格。与 C 相比，B 在哪里更空、更挤或更难扫读？
 只写观察，不做重新设计。
 ```
 
-逐条处理每个回答：去掉那个元素，或指出要求它的锚点条目。修改，重新出图。默认一轮；只有所有者要求，或第一轮改动了布局时，才做第二轮。
+逐条处理每个回答：去掉那个元素，或指出要求它的锚点条目。回答是「没有特有的东西」时，用内容或结构解决，绝不靠装饰；把读者记住的东西和 Signature 那一行对照，不一致就按结构性问题处理。问题 6 的每条回答，要么修改，要么保留并写明理由。「看起来和 C 不一样」不予理会。修改，重新出图。默认一轮；只有所有者要求，或第一轮改动了布局时，才做第二轮。
 
 ## 没有子代理工具时
 

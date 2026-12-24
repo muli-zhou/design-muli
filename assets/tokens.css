@@ -1,4 +1,4 @@
-/* design-muli default tokens, v0.4.0.
+/* design-muli default tokens, v0.7.0.
    A neutral default for products with no anchor of their own.
    Replace with the project's design system or brand values whenever they exist.
    What each token is for: references/tokens.md */
@@ -11,16 +11,17 @@
   --fill:        #f5f5f6;  /* subtle fill: whole-item tap targets, input wells, table header */
   --fill-hover:  #ececee;  /* hover and pressed fill */
   --hairline:    #e5e5e8;  /* 1px separators between levels */
-  --border:      #cdcdd2;  /* strong border: inputs, secondary buttons */
-  --text-3:      #8b8b92;  /* tertiary text: captions, placeholders, disabled */
+  --border:      #cdcdd2;  /* strong border: secondary buttons */
+  --border-input:#8a8a92;  /* field edges: 3:1 on the page, so an empty field can be found */
+  --text-3:      #6a6a72;  /* tertiary text: captions, placeholders; 4.5:1 on page and fill */
   --text-2:      #5e5e66;  /* secondary text: labels, metadata */
   --ink:         #18181b;  /* primary text and icons */
 
-  /* One accent. Replace with the brand colour; if there is none, use ink as the accent:
-     --accent: var(--ink); --on-accent: var(--page); */
-  --accent:      #2457c5;
-  --accent-hover:#1d4aa9;
-  --on-accent:   #ffffff;
+  /* One accent: the brand colour. With no brand colour it stays ink, and links are underlined.
+     An example of a brand blue: light #2457c5, hover #1d4aa9, on it #ffffff; dark #6f9bf2, hover #8aaff5, on it #0c0c0d. */
+  --accent:      var(--ink);
+  --accent-hover:#3a3a40;
+  --on-accent:   var(--page);
 
   /* Status: text and icon colour, not fills */
   --ok:          #1d7a3e;
@@ -36,11 +37,14 @@
   --fs-16: 16px; --lh-16: 24px;   /* body; inputs on touch */
   --fs-20: 20px; --lh-20: 28px;   /* section and card titles */
   --fs-28: 28px; --lh-28: 36px;   /* page title */
-  --fs-40: 40px; --lh-40: 48px;   /* display: one per screen at most */
+  --fs-40: 40px; --lh-40: 48px;   /* Utility: display, one per screen at most. Attract: section titles; headline on phones */
+  --fs-56: 56px; --lh-56: 60px;   /* Attract web pages only: headline over about 50 Latin characters */
+  --fs-72: 72px; --lh-72: 76px;   /* Attract web pages only: headline */
   --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600;
 
   /* Space: 4px grid */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px;
+  --sp-24: 96px;                  /* Attract web pages only: between major sections */
 
   /* Shape: inner radius = outer radius - padding */
   --r-sm: 6px;   /* controls, inputs, tags */
@@ -73,23 +77,23 @@
 /* Dark: a full tuned set, not an inversion */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #0c0c0d; --fill: #161618; --fill-hover: #1f1f22; --hairline: #27272b; --border: #3c3c42;
+    --page: #0c0c0d; --fill: #161618; --fill-hover: #1f1f22; --hairline: #27272b; --border: #3c3c42; --border-input: #66666e;
     --text-3: #83838b; --text-2: #a7a7ae; --ink: #ededef;
-    --accent: #6f9bf2; --accent-hover: #8aaff5; --on-accent: #0c0c0d;
+    --accent-hover: #cfcfd4;
     --ok: #55c27c; --warn: #e0a24a; --bad: #f0776c;
     --shadow-float: 0 0 0 1px rgb(255 255 255 / .08), 0 2px 4px rgb(0 0 0 / .4), 0 12px 32px rgb(0 0 0 / .5);
   }
 }
 :root[data-theme="dark"] {
-  --page: #0c0c0d; --fill: #161618; --fill-hover: #1f1f22; --hairline: #27272b; --border: #3c3c42;
+  --page: #0c0c0d; --fill: #161618; --fill-hover: #1f1f22; --hairline: #27272b; --border: #3c3c42; --border-input: #66666e;
   --text-3: #83838b; --text-2: #a7a7ae; --ink: #ededef;
-  --accent: #6f9bf2; --accent-hover: #8aaff5; --on-accent: #0c0c0d;
+  --accent-hover: #cfcfd4;
   --ok: #55c27c; --warn: #e0a24a; --bad: #f0776c;
   --shadow-float: 0 0 0 1px rgb(255 255 255 / .08), 0 2px 4px rgb(0 0 0 / .4), 0 12px 32px rgb(0 0 0 / .5);
 }
 
 /* Base */
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scrollbar-gutter: stable; }
 body {
   margin: 0; background: var(--page); color: var(--ink);
   font: var(--fw-regular) var(--fs-16)/var(--lh-16) var(--font-sans);
@@ -97,9 +101,14 @@ body {
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
 }
-:lang(zh) { text-autospace: normal; line-height: 1.6; letter-spacing: 0; }
+button, input, select, textarea { font: inherit; }  /* controls do not inherit the typeface or tabular figures by default */
+::placeholder { color: var(--text-3); opacity: 1; }
+/* :where() adds no specificity, so titles, controls and code keep their own values */
+:where(:lang(zh)) { text-autospace: normal; letter-spacing: 0; }
+:where(p:lang(zh), li:lang(zh), dd:lang(zh)) { line-height: 1.6; }
 code, kbd, .mono { font-family: var(--font-mono); text-autospace: no-autospace; }
-:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* the transparent outline shows in forced-colours mode */
+:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

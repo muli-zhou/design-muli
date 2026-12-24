@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.0 - 2026-12-24
+
+From a study of the design resources and tips listed at vibedesign.tips. Each of 81 candidate rules was checked against its source and against what the skill already said; most were reworded, some merged, two dropped.
+
+Corrected:
+- `assets/tokens.css`: `--text-3` was 3.4:1 on white and is now 5.4:1; new `--border-input` for field edges at 3:1; the Chinese line-height rule no longer overrides titles and code; buttons and inputs inherit the typeface and tabular figures; placeholders have a colour in both themes; the default accent is ink, not a blue. Two larger type steps and one larger space for Attract web pages.
+- `craft.md`: the ban on legends and gridlines made charts with several lines unreadable and is replaced; fixed bars now require room in the page; items are cited by fixed numbers, new ones from #35.
+- `motion.md`: one deliberate height animation is allowed, which its own first section already asked for.
+- `flows.md`: a long run shows Stop, not a disabled button; Enter that confirms Chinese input never submits.
+
+Added:
+- `references/direction.md`: how to find an idea from the subject, build a page around the visitor's job, study references, and review the first screen before the rest. The skill mostly removed things; this is the part that decides what is there.
+- `references/data.md`: figures, charts and tables (missing is not zero, honest scale, a change names its base, limits, forecasts).
+- `references/ai-interfaces.md`: states, steps, streaming, approvals, sources and long runs for products that show model output.
+- `scripts/lint-render.mjs`: measures the page as laid out in Chrome (contrast, covered text, wrapped labels, sideways scroll, hit areas, missing names, cut text, near-miss edges). `scripts/inventory.mjs`: what a change lost. `tests/`: a page with every fault and a page with none.
+- `flows.md`: reasons for an empty place, overlay position and height, refresh against first load, failure in place, focus after a delete. `craft.md`: text that does not fit, icons, Chinese title breaks, state changes that move nothing. `ai-tells.md`: 13 more tells and a section on using component libraries.
+- `cold-read.md`: the taste review also asks what is specific to this product, and what the old version did better.
+
+Tested: three briefs built once with 0.6.0 and once with this version, compared by reviewers who did not know which was which. Landing page: this version preferred by 2 of 2. Usage dashboard: 2 of 2. Agent conversation: the first draft of the rules lost, because folded steps hid the work; after the revision, 1 of 2. Most margins were slight, and one build per brief is a small sample. Wording changed after the last comparison was not tested again.
+
 ## 0.6.0 - 2026-12-24
 
 From one long-running project: a page revised many times and used on a phone while out.

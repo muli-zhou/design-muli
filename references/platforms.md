@@ -20,7 +20,7 @@ Classify each screen, not each product: a ticketing app's event page is Attract,
 | Protagonist | the trigger answer or the must-act item, with its button | the one message or offer, with the deciding facts beside it |
 | Test | 25% render, 3-second glance: the protagonist is seen first | thumbnail or distance view: what, when or price, and the action are readable |
 
-On both: exactly one protagonist, one colour per role, and every value from the anchor in `DESIGN-NOTES.md`. A calm Utility screen still makes its protagonist stand out, and an intense Attract screen still has few elements.
+On both: exactly one protagonist, one colour per role, and every value from the anchor in `DESIGN-NOTES.md`. A calm Utility screen still makes its protagonist stand out, and an intense Attract screen still has few elements. How to find what an Attract screen should be, and how to keep it from being thin: `direction.md`.
 
 ## Web: one layout that adapts
 
@@ -31,7 +31,7 @@ Build phone-first and widen in two steps. Change these values in `DESIGN-NOTES.m
 | Side gutter | 20px | 24px | 32px |
 | Content width | full, single column | single column, max about 640px | max about 1120px, two columns about 7:5 |
 | Main navigation | floating bottom tab bar, 4 items, safe-area aware | same | moves into the top bar as a segmented control, same indicator |
-| Top bar | sticky, about 48px, translucent with a solid fallback | same | same, holds the navigation |
+| Top bar | sticky, about 48px, solid page colour (translucent only if the anchor has it) | same | same, holds the navigation |
 | Detail layer | bottom sheet, full height minus about 16px, rounded top, drag handle | right drawer, about 440px, full height | right drawer |
 | Card grids | one column or horizontal scroll | 2 columns | 3 columns |
 | Secondary column | below the main one | below | sticky beside the main column |
@@ -39,6 +39,8 @@ Build phone-first and widen in two steps. Change these values in `DESIGN-NOTES.m
 Rules:
 - One detail pattern has two shapes. The same `<dialog>`-based layer is a bottom sheet on phones and a side drawer from 640px. Escape, the system back gesture and a close button all close it; focus returns to the row that opened it.
 - Fixed bars carry navigation. Back ("← Source name", returning to where the reader came from, else home), the page title, and previous/next sit in the sticky top bar at every width. Under about 340px, the back label collapses to the arrow.
+- Fixed bars need room: page padding and `scroll-padding` as in `craft.md` #22. A long web document with an outline marks the section being read (`aria-current`).
+- Tables on phones: `data.md`.
 - Hover is an enhancement. Wrap hover effects in `@media (hover: hover)`; show fine-pointer-only controls (map zoom buttons) under `(hover: hover) and (pointer: fine)`. Anything revealed on hover is also reachable by tap.
 - Hit areas are at least 44px, even when the visible control is 32px (extend them with a pseudo-element).
 - On short landscape viewports (wide but under about 560px tall) a bottom sheet would cover the content; use a narrow side panel instead.
@@ -60,6 +62,7 @@ Rules:
 
 - Windows can be resized: define a minimum width and check the layout at that width and at a large one.
 - Typical structure: sidebar for destinations, main content, optional inspector on the right for detail. The inspector is the desktop's detail layer; do not use bottom sheets.
+- Opening a side pane never squeezes the main content under about 560px: fold the sidebar in the same move; if that is still too narrow, the pane covers the content. A sidebar the product folded comes back when the pane closes; one the reader folded stays folded, across reloads and from the first frame. A sidebar that folds to a rail of icons leaves them where they were, and the row that opened the pane stays marked. This holds for wide web apps too. Check: at 1024px with the sidebar open, open a detail; the main content is at least 560px wide or covered.
 - Dialogs centred and sized to their content, for short forms and confirmations only (principle 7 overlay choice).
 - Every action reachable by keyboard; frequent actions have shortcuts shown in menus and tooltips.
 - Denser spacing than mobile is acceptable, but the scales stay fixed; density comes from smaller gaps, not from more sizes.

@@ -8,7 +8,7 @@ English original: ../../references/evolve.md · 对照译文，供人阅读
 
 在被设计项目的根目录保存一份 `DESIGN-NOTES.md`。每次任务开始时读它。任务改变了决定、令牌或参考时，结束时更新它。每份委派简报都附上其中的相关部分。
 
-最小模板（各节依次是：任务；所有者的约束，即谁会看到、现场必须能用到什么、素材和授权，以及每个渠道可以显示哪些私人信息；所有者给的参考；锚点，即来源和链接；令牌，即带角色的颜色、字号和行高、字重、字体、间距、圆角、阴影、控件高度、时长和缓动，以及时间、日期和分隔符的格式；禁用清单，每条禁令附理由；禁用字符串，即被否定的内容、停用的名称和所有者不用的词，`lint-copy.mjs` 会在整个源文件里搜索它们；模型，即按 `flows.md` 写的对象、任务、状态、导航，或指向 `FLOWS.md` 的路径；素材，即品牌色、字体、标志、照片或作品图；决定；被否定的做法和内容；待补充事项；发布检查，即命令或要看的地方，以及它防的是哪次纠正）：
+最小模板（各节依次是：任务；所有者的约束，即谁会看到、现场必须能用到什么、素材和授权，以及每个渠道可以显示哪些私人信息；参考，即所有者给的或自己研究过的，每条写明产品和界面、网址或文件、日期、取什么（用文字说出的结构想法）、不带入什么、由它决定了什么；方向，用于吸引型界面，即构思和标志性元素（首屏上那一样真实的东西），见 `direction.md`；锚点，即来源和链接；令牌，即带角色的颜色、字号和行高、字重、字体、间距、圆角、阴影、控件高度、时长和缓动，以及时间、日期和分隔符的格式；禁用清单，每条禁令附理由；禁用字符串，即被否定的内容、停用的名称和所有者不用的词，`lint-copy.mjs` 会在整个源文件里搜索它们；模型，即按 `flows.md` 写的对象、任务、状态、导航，或指向 `FLOWS.md` 的路径；素材，即品牌色、字体、标志、照片或作品图；决定；被否定的做法和内容；待补充事项；发布检查，即命令或要看的地方，以及它防的是哪次纠正）：
 
 ```markdown
 # Design notes
@@ -22,8 +22,11 @@ English original: ../../references/evolve.md · 对照译文，供人阅读
 - Assets and licences: <what the owner allows>
 - Private details by channel: <channel> shows <...>, never <...>   (one line per channel: page, public copy, export, feed)
 
-## References the owner gave
-- <link or file> - <what to take from it, what not to copy>
+## References
+- <owner's | studied> - <product, screen> - <URL or file> - <date> - take: <structural idea in words> - leave: <what not to bring> - decides: <our decision>
+
+## Direction   (Attract screens; `direction.md`)
+- Idea: <one line> / Signature: <the one real thing on the first screen>
 
 ## Anchor
 - Source: <project design system | Figma file | brand guide | public system the owner named | design-muli default tokens> - <link or path>
@@ -89,7 +92,8 @@ English original: ../../references/evolve.md · 对照译文，供人阅读
 3. 规则行有改动时，更新 `SKILL.md` 里每条一行的原则列表。
 4. 从 `LESSONS.md` 里删掉已合并的经验。
 5. 升级 `VERSION`（语义化版本：措辞改动升补丁号，规则改动或新增升次版本号，工作流程改动升主版本号），并在 `CHANGELOG.md` 里每项改动写一行。
-6. 同步更新 `zh/` 下的中文对照版。对照版在 `zh/` 下使用相同的文件名，只有 `SKILL.md` ↔ `zh/SKILL.zh.md` 例外。
-7. 检查篇幅上限：`SKILL.md` 最多约 130 行，每个参考文件最多约 250 行。
+6. 脚本或令牌有改动时，运行 `node tests/run.mjs`；每一行都是 ok。
+7. 同步更新 `zh/` 下的中文对照版。对照版在 `zh/` 下使用相同的文件名，只有 `SKILL.md` ↔ `zh/SKILL.zh.md` 例外。
+8. 检查篇幅上限：`SKILL.md` 最多约 130 行，每个参考文件最多约 250 行。
 
 提交和推送 skill 仓库由所有者决定；把改动准备好，并告知已经就绪。
